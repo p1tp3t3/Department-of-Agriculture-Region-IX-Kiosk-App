@@ -1,23 +1,53 @@
 import ProfilePic from "../other/profile-pic"
-import { useRef, useState, useEffect } from "react"
+import { useRef, useState, useEffect, useContext } from "react"
+import AuthContext from "@/context-provider/auth-provider"
 
 const DateBox = (props) => {
+    const { usr } = useContext(AuthContext)
 
-    const renderProfile = (s) => {
+    const renderProfile = (arr) => {
         const l = []
         let x = 0
+        const path = window.location.pathname.includes('prefect') ? '../' : '../../',
+              anonymous = (usr.user_type != 'prefect') ? 'anonymous-' : ''
 
-        for(let a = 0; a < s; a++) {
-            l.push(
-                <div className="relative">
-                    <div 
-                        className={`flex-shrink-0 rounded-[100%] relative `} style={{left: `-${x}px`}}>
-                        <div className="p-[1px] bg-white rounded-[100%]">
-                            <ProfilePic size={1.6} />
+
+        for(let i = 0; i < arr.length; i++) {
+            if(i < 2) {
+                l.push(
+                    <div className="relative">
+                        <div 
+                            className={`flex-shrink-0 rounded-[100%] relative `} 
+                            style={{left: `-${x}px`}}
+                        >
+                            <div className="p-[1px] bg-white rounded-[100%]">
+                                <ProfilePic 
+                                    src={`${path}user-assets/${arr[i].user.username}/${anonymous}profile-${arr[i].user.username}.jpg`}
+                                    size={1.6} 
+                                />
+                            </div>
                         </div>
                     </div>
-                </div>
-            )
+                )
+            }else {
+                l.push(
+                    <div className="relative">
+                        <div 
+                            className={`flex-shrink-0 rounded-[100%] relative `} 
+                            style={{left: `-${x}px`}}
+                        >
+                            <div className="p-[1px] bg-gray-400 rounded-[100%]">
+                                <div className="w-[1.6rem] rounded-[100%] h-[1.6rem] bg-white text-black grid place-items-center text-[0.7em]">
+                                    <div className="flex gap-[1px] items-center justify-center">
+                                        <div>2</div><i className="fa-solid fa-plus text-[0.8em]"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )
+                break
+            }
             x+=10
         }
         return l.map((e, i) => <div key={i}>{e}</div>)
@@ -41,7 +71,8 @@ const DateBox = (props) => {
                 <div className="justify-self-end">{props.date.getDate()}</div>
                 <div className={`flex w-full relative ${(props.event != null) ? 'mt-3' : 'justify-center'}`}>
                     {(props.event != null)
-                    ? renderProfile(3)
+                    ? 
+                    renderProfile(props.appointedUsers)
                     :
                     <div className="text-[0.7em] text-center px-3 py-[1px] bg-green-500 text-white rounded-lg">
                         <h1 className="text-[1em]"><b>Appoint</b></h1>
@@ -52,7 +83,7 @@ const DateBox = (props) => {
                 <OptionPanel 
                     click={props.option === (props.i + 1)} 
                     ref={(el) => (props.pane.current[props.i + 1] = el)} 
-                    event={[()=>props.event[0](true), ()=>props.event[1](props.date.toDateString())]}
+                    event={[()=>props.event[0](true), ()=>props.event[1](props.date)]}
                 />}
             </div>
         </div>

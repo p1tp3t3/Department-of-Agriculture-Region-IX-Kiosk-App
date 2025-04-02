@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Complaint extends Model
 {
-    public $table = 'complaint';
+    public $table = 'complaint',
+           $timestamps = false;
 
     public $fillable = [
         'complainant_id',

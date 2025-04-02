@@ -8,7 +8,7 @@ import AuthHeader from "@/Components/other/header";
 import { AuthProvider } from "@/context-provider/auth-provider";
 
 
-const AuthLayout = ({ children, user, authType }) => {
+const AuthLayout = ({ children, user }) => {
 
     const path = window.location.pathname
 

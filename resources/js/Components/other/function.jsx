@@ -8,10 +8,10 @@ export function change(e, setter) {
         [name]: value,
     }));
 }
-export function sendData(link, d, success = () => {}, error = () => {}) {
+export function sendData(link, d, success = () => {}, error = () => {}, setProgress = (p)=>{}) {
     axios
         .post(link, d, {
-            headers: { "Content-Type": "multipart/form-data" }
+            headers: { "Content-Type": "multipart/form-data" },
         })
         .then((data) => {
             success();
@@ -19,6 +19,13 @@ export function sendData(link, d, success = () => {}, error = () => {}) {
         .catch((e) => {
             error();
         });
+}
+export function jsonToFormData(json) {
+    const formData = new FormData();
+    Object.keys(json).forEach((key) => {
+        formData.append(key, json[key]);
+    });
+    return formData;
 }
 export function getData(
     t,
@@ -36,7 +43,7 @@ export function getData(
                 success();
             })
             .catch((e) => {
-                error();
+                error(e);
             });
     } else {
         axios
@@ -46,7 +53,7 @@ export function getData(
                 success();
             })
             .catch((e) => {
-                error();
+                error(e);
             });
     }
 }
@@ -72,6 +79,17 @@ export function readableDate(d) {
         month: "short",
         day: "numeric",
     })
+}
+export function readableTime(t) {
+    const date = new Date(t.replace(" ", "T")); 
+
+    let hours = date.getHours();
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const ampm = hours >= 12 ? "PM" : "AM";
+
+    const formattedTime = `${hours}:${minutes} ${ampm}`;
+
+    return formattedTime
 }
 export function validateEmail(email) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -1,19 +1,19 @@
 import logo from "../../images/pilar.png";
-const Reload = ({ transition, type, label = "Successfully" }) => {
+const Reload = ({ transition, type, label = "Successfully", p = null }) => {
     return (
         <div
             className={`${transition} reload w-[100%] transition-[0.3s] h-[100%] fixed bg-[#000000e5] flex justify-center items-center`}
         >
-            <Type t={type} l={label} />
+            <Type t={type} l={label} p={p} />
         </div>
     );
 };
-const Type = ({ t, l }) => {
+const Type = ({ t, l, p }) => {
     switch (t) {
         case "text-wait":
             return (
                 <div className="pls-wt">
-                    <b>{l}...</b>
+                    <b>{l} {p}...</b>
                 </div>
             );
         case "logo":

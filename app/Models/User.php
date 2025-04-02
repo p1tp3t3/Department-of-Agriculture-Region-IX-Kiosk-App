@@ -162,4 +162,10 @@ class User extends Authenticatable
     public function complaintSubject() {
         return $this->hasMany(Complaint::class, 'student_id', 'user_id');
     }
+    public function appointmentRequest() {
+        return $this->hasMany(AppointmentRequest::class, 'user_id', 'user_id');
+    }
+    public function appointment() {
+        return $this->hasMany(Appointment::class, 'user_id', 'user_id');
+    }
 }

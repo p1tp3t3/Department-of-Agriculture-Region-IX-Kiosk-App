@@ -13,7 +13,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('admission', function (Blueprint $table) {
-            $table->id();
+            $table->integer('id')
+                  ->autoIncrement();
             $table->string('student_id');
             $table->boolean('confirmed');
             $table->timestamp('created_at')

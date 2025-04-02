@@ -4,14 +4,15 @@ import AppointmentModal from "@/Components/modal/set-appointment-modal"
 import AppointmentScheduleList from "@/Components/list/upcoming-sched-list"
 import AppointmentHistoryModal from "@/Components/modal/appointment-history-modal"
 import ScheduledUserModal from "@/Components/modal/view-scheduled-user-modal"
-import { useContext } from "react"
-
 import { useState } from "react"
+
 
 const Appointment = (props) => {
     const [appoint, openAppoint] = useState(false),
           [history, openHistory] = useState(false),
           [scheduledUser, openScheduledUser] = useState(false),
+
+          [appointment, setAppointmentList] = useState(props.appointment_list),
           
 
           [date, setDate] = useState('')
@@ -40,7 +41,7 @@ const Appointment = (props) => {
             pd={['px-5', 'py-7']}
             isEnableOuterClose={true} 
             date={date}
-            id={props.user.id}
+            id={props.user.user_id}
         />
         <AuthLayout user={props.user}>
             <div className="w-full py-10 grid gap-10 relative">
@@ -58,7 +59,12 @@ const Appointment = (props) => {
                 <div className="flex gap-7 bg-white p-5 rounded-lg shadow-md shadow-black/20">
                     <div className="w-full">
                         <h1 className="text-[1.1em]"><b>Calendar</b></h1>
-                        <Calendar event={[openScheduledUser, openAppointmentModal]} />
+                        <Calendar 
+                            type='appointment-list'
+                            list={appointment}
+                            setter={setAppointmentList}
+                            event={[openScheduledUser, openAppointmentModal]} 
+                        />
                     </div>
                     <div className="w-[18rem] flex-shrink-0">
                         <AppointmentScheduleList showAction={true} />

@@ -14,11 +14,18 @@ return new class extends Migration
     {
         Schema::create('referral', function (Blueprint $table) {
             $table->id();
-            $table->string('faculty_id');
-            $table->string('referred_student_id');
+            $table->string('faculty_id', 15);
+            $table->string('referred_student_id', 15);
             $table->text('reason_description');
             $table->timestamp('created_at')
-                  ->default(now());
+                  ->default(DB::raw('CURRENT_TIMESTAMP'));
+                  
+            $table->foreign('faculty_id')
+                  ->references('user_id')
+                  ->on('users');
+            $table->foreign('referred_student_id')
+                  ->references('user_id')
+                  ->on('users');
         });
     }
 

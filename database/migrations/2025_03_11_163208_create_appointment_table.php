@@ -13,33 +13,44 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('appointment', function (Blueprint $table) {
-            $table->id();
-            $table->string('user_id');
-            $table->string('appointment_title');
+            $table->integer('id')
+                  ->autoIncrement();
+            $table->string('user_id', 15);
             $table->timestamp('date_time_appoint');
             $table->text('description');
-            $table->boolean('canceled')
-                  ->nullable();
             $table->timestamp('canceled_at')
                   ->nullable();
             $table->timestamp('created_at')
-                  ->default(now());
+                  ->default(DB::raw("CURRENT_TIMESTAMP"));
+            $table->foreign('user_id')
+                  ->references('user_id')
+                  ->on('users')
+                  ->cascadeOnDelete();
         });
         Schema::create('appointment_request', function (Blueprint $table) {
-            $table->id();
-            $table->string('user_id');
+            $table->integer('id')
+                  ->autoIncrement();
+            $table->string('user_id', 15)
+                  ->nullable();
             $table->integer('appointment_id')
                   ->nullable();
-            $table->string('appointment_title');
-            $table->enum('request_type', ['schedule', 'reschedule', 'cancel']);
+            $table->enum('request_type', ['schedule', 'reschedule', 'cancel'])
+                  ->nullable();
             $table->timestamp('date_time_appoint');
             $table->text('description');
             $table->boolean('confirmed')
                   ->nullable();
-            $table->timestamp('confirmed_at')
-                  ->default(now());
             $table->timestamp('created_at')
-                  ->default(now());
+                  ->default(DB::raw("CURRENT_TIMESTAMP"));
+                  
+            $table->foreign('user_id')
+                  ->references('user_id')
+                  ->on('users')
+                  ->cascadeOnDelete();
+            $table->foreign('appointment_id')
+                  ->references('id')
+                  ->on('appointment')
+                  ->cascadeOnDelete();
         });
     }
 

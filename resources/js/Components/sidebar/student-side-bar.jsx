@@ -8,7 +8,7 @@ const StudentSideBar = (props) => {
     const listStyle = 'px-5 w-full cursor-pointer flex gap-3 items-center py-2 text-white text-[0.9em] hover:bg-white hover:text-black transition-[0.3s]',
           listStyle2 = 'flex gap-3 items-center cursor-pointer items-center px-5 pl-12 w-full py-2 text-white text-[1em] hover:bg-white hover:text-black transition-[0.3s]'
 
-    const { usr , athTyp } = useContext(AuthProvider)
+    const { usr } = useContext(AuthProvider)
     return (
         <aside className="flex-shrink-0 flex-grow-0 w-[17rem] h-screen bg-gray-950 sticky top-0">
             <div className="w-full">
@@ -19,7 +19,7 @@ const StudentSideBar = (props) => {
                 <div className="flex text-white items-center gap-3 px-5 py-5">
                     <ProfilePic src={`../${props.addPicRoute}user-assets/${usr.username}/profile-${usr.username}.jpg`} size={3.3} />       
                     <div>
-                        <h1 className="text-[1.3em] font-[900]">{athTyp.first_name}</h1>
+                        <h1 className="text-[1.3em] font-[900]">{usr.first_name}</h1>
                         <h1 className="text-[0.9em]">Student</h1>
                     </div> 
                 </div> 
@@ -32,7 +32,7 @@ const StudentSideBar = (props) => {
                         </Link>
                         <Link href="/complaint">
                             <li className={listStyle}>
-                                <i className="fa-solid fa-user"></i><div>Violation and Complaint</div>
+                                <i className="fa-solid fa-user"></i><div>Complaint</div>
                             </li>
                         </Link>
                         <Link href="/admission">

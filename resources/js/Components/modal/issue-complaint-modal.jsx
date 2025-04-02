@@ -63,7 +63,8 @@ const IssueComplaintModal = (props) => {
             `/complaint/create`,
             f,
             success,
-            error
+            error,
+            props.setProgress
         );
     }
     const success = () => {

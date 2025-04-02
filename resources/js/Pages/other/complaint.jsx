@@ -10,6 +10,7 @@ const Complaint = (props) => {
     const [issueComplaint, openIssueComplaint] = useState(false),
           [viewComplaint, openViewComplaint] = useState(false),
           [complainant_id, setComplainantId] = useState(''),
+          [percent, setPercent] = useState(0),
           [data, setData] = useState({
                     complainant: props.user.user_id,
                     subject: '',
@@ -39,6 +40,7 @@ const Complaint = (props) => {
         <>
         <Reload
             transition={isReload()}
+            p={percent}
             type={reloadType}
             label={reloadLabel}
         />
@@ -60,6 +62,7 @@ const Complaint = (props) => {
             student_list={props.students}
             reload={loadRegister}
             change={handleChange}
+            setProgress={setPercent}
         />
         <AuthLayout user={props.user}>
             <div className="w-full py-10">

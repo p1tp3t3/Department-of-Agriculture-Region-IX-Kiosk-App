@@ -3,7 +3,6 @@
 use App\Http\Controllers\Auth\AdmissionController;
 use App\Http\Controllers\Auth\ComplaintController;
 use App\Http\Controllers\Auth\GatePassController;
-use App\Http\Controllers\Auth\ProgramController;
 use App\Http\Controllers\Auth\ReferralController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\DashboardController;
@@ -75,7 +74,14 @@ Route::middleware($prefect)->group(function() {
     Route::get('/prefect/complaints', [ComplaintController::class, 'index']); 
     Route::get('/prefect/referrals', [ReferralController::class, 'index']); 
     Route::get('/prefect/admissions', [AdmissionController::class, 'index']); 
+
     Route::get('/prefect/appointment', [AppointmentController::class, 'index']); 
+    Route::post('/prefect/appointment/req/confirm/{type}/{reqId}', [AppointmentController::class, 'confirmAppointmentRequest']);
+    Route::post('/prefect/appointment/req/cancel/{reqId}', [AppointmentController::class, 'cancelAppointmentRequest']); 
+    Route::post('/prefect/appointment/req/get/{reqId}', [AppointmentController::class, 'getReqList']); 
+
+
+
     Route::get('/prefect/gatepass', [GatePassController::class, 'index']); 
     Route::get('/prefect/analytics', function() {
         return Inertia::render('prefect/analytics', [
@@ -109,10 +115,12 @@ Route::middleware($parent)->group(function() {
     Route::get('/parent/complaint', [ComplaintController::class, 'index']);
 });
 
-Route::middleware([$mdlwr['user']['student'], $mdlwr['user']['parent']])
+Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
      ->group(function() {
     Route::get('/appointment', [AppointmentController::class, 'index']);
     Route::post('/appointment/request', [AppointmentController::class, 'storeRequest']);
+    Route::post('/calendar/appointment/get/upcoming', [AppointmentController::class, 'getAppointment']);
+    Route::post('/calendar/appointment/get/list', [AppointmentController::class, 'getAppointment']);
 });
 Route::middleware($allUsers)->group(function() {
     Route::get('/complaint', [ComplaintController::class, 'index']);
@@ -129,7 +137,9 @@ Route::middleware($employees)->group(function() {
 Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
      ->post('/complaint/create', [ComplaintController::class, 'store']);
 Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
-     ->post('/complaint/verify/{id}', [ComplaintController::class, 'confirmComplaint']);
+     ->post('/complaint/verify/{id}/cancel', [ComplaintController::class, 'cancelComplaint']);
+Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
+     ->post('/complaint/verify/{id}/confirm', [ComplaintController::class, 'confirmComplaint']);
 Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
      ->post('/complainant/get/{id}', [ComplaintController::class, 'get']);
 

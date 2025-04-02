@@ -46,16 +46,7 @@ const AuthHeader = (props) => {
 
     
     useEffect(() => {
-        configBroadcast(
-            'private', 
-            `appointment.${props.user.id}.request`, 
-            'request appointment',
-            'AppointmentRequest', 
-            (event) => {
-                console.log(event)
-            }
-        )
-        configBroadcast(
+        /*configBroadcast(
             'private', 
             `complaint.${props.user.id}.send`, 
             'notify send complaint',
@@ -64,7 +55,7 @@ const AuthHeader = (props) => {
                 console.log(event)
                 //checkNotifList(event.notification_list)
             }
-        )
+        )*/
     }, [])
 
 

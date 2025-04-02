@@ -1,8 +1,12 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useContext } from "react"
 import DateBox from "../card/date-box"
+import { getData } from "../other/function"
+import AuthContext from "@/context-provider/auth-provider"
+
 
 
 const Calendar = (props) => {
+    const { usr } = useContext(AuthContext)
 
     const [currentDate, setCurrentDate] = useState(new Date()),
           [option, setOpenPanelId] = useState(null),
@@ -29,6 +33,13 @@ const Calendar = (props) => {
     const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
     const lastDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0)
 
+    if(usr.user_type == 'prefect') {
+        useEffect(() => {
+            const mY = `${String(currentDate.getMonth() + 1).padStart(2, "0")}-${currentDate.getFullYear()}`
+            props.setMY(mY)
+        }, [currentDate])
+    }
+
     const daysInMonth = []
     for (let day = 1; day <= lastDayOfMonth.getDate(); day++) {
         daysInMonth.push(new Date(currentDate.getFullYear(), currentDate.getMonth(), day))
@@ -54,6 +65,19 @@ const Calendar = (props) => {
                 break
         }
         setCurrentDate(d)
+        if(props.type == 'appointment-list') {
+            const mY = `${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`
+            getData(
+                'post',
+                '/calendar/appointment/get/list',
+                { month_year: mY },
+                props.setter,
+                ()=>{},
+                ()=>{}
+            )
+        }else if(props.type == 'upcoming-list') {
+
+        }
     }
     const handleMonthChange = (event) => {
         const newDate = new Date(event.target.value + "-01")
@@ -101,13 +125,31 @@ const Calendar = (props) => {
                             ))}
                             {daysInMonth.map((date, i) => {
                                 const current = (date.toDateString() == new Date().toDateString()) ? 'bg-blue-500 text-white' : ''
+                                let appointedUsers = null
+                                if(props.list != null) {
+                                    const users = props.list.filter((e, _) => {
+                                        const d = e.date_time_appoint,
+                                              convDate = new Date(d.replace(" ", "T")),
+                                              formattedConvDate = `${convDate.getFullYear()}-${(convDate.getMonth() + 1).toString().padStart(2, '0')}-${convDate.getDate().toString().padStart(2, '0')}`,
+                                              formattedDate = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`
+
+                                        if(formattedDate == formattedConvDate) {
+                                            return e
+                                        }
+                                    })
+                                    appointedUsers = users
+                                }
+
                                 
+                                
+
                                 function popup(i, e) {
                                     e.stopPropagation()
                                     handleTogglePanel(i + 1)
                                 }
 
                                 return <DateBox 
+                                            appointedUsers={appointedUsers}
                                             i={i}
                                             date={date} 
                                             popup={popup} 

@@ -1,6 +1,6 @@
 import "./style.css";
 import ProfilePic from "../other/profile-pic";
-import { readableDate } from "../other/function";
+import { readableDate, toTitleCase } from "../other/function";
 
 const ComplaintList = (props) => {
     
@@ -49,6 +49,7 @@ const ComplaintList = (props) => {
                     props.list.map((e, i) => 
                         <Row type={props.type} 
                              id={e.case_number}
+                             status={e.complaint_status}
                              usr={e.user} 
                              date={readableDate(e.created_at)}
                              setId={()=>props.setId(e.case_number)} 
@@ -88,10 +89,10 @@ const Row = (props) => {
                 </div>
             </td>}
             {(props.type == 'prefect') &&
-            <td className="py-2">Prefect</td>
+            <td className="py-2">{toTitleCase(props.usr.user_type)}</td>
             }
             {(props.type != 'prefect') &&
-            <td className="py-2">Pending</td>
+            <td className="py-2">{toTitleCase(props.status)}</td>
             }
             <td className="py-2">{props.date}</td>
             <td className="py-2 flex gap-5">

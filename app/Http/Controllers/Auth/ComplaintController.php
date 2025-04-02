@@ -18,10 +18,7 @@ class ComplaintController extends Controller
     public function index() {
         $prefect = (!self::isPrefect()) ? 'other' : 'prefect';
         $complaints = self::isPrefect() 
-                    ? Complaint::with('user')
-                               ->where('confirmed', '!=', 'NULL')
-                               ->latest('created_at')
-                               ->get() 
+                    ? self::allComplaints() 
                     : Complaint::where('complainant_id', auth()->user()->user_id)
                                ->latest('created_at')
                                ->get();
@@ -34,6 +31,7 @@ class ComplaintController extends Controller
                                     ->get();
                               }])
                               ->where('user_type', 'student')
+                              ->where('user_id', '!=', auth()->user()->user_id)
                               ->get(),
             'complaint_list' => $complaints,
         ];
@@ -97,19 +95,33 @@ class ComplaintController extends Controller
         Complaint::where('case_number', $id)
                  ->update([
                         'confirmed' => TRUE,
-                        'status' => 'ongoing'
+                        'complaint_status' => 'ongoing'
                  ]);
+
+        return response()->json([
+            'request' => self::getSentComplaints(),
+            'complaint' => self::allComplaints()
+        ]);
         //broadcast(new SendComplaint())
     }
-    public function cancelComplaint($caseNumber) {
-        $complaint = self::get($caseNumber);
+    public function cancelComplaint($id) {
+        $complaint = self::get($id);
         self::deleteComplaintAssets(
             $complaint->user->username, 
-            $caseNumber, 
-            $complaint->complaint_evidence_file
+            $id, 
+            $complaint->complaintEvidenceFile
         );
-        Complaint::where('case_number', $caseNumber)
+        Complaint::where('case_number', $id)
                  ->delete();
+        
+        return response()->json([
+            'request' => self::getSentComplaints(),
+            'complaint' => self::allComplaints()
+        ]);
+        /*broadcast(new SendComplaint(
+            self::getComplainantComplaint($complaint->user->complainant_id),
+            $complaint->complainant_id
+        ));*/
     }
     private function insertPossibleOffense($id, $p) {
         DB::table('complaint_possible_offense')
@@ -132,9 +144,9 @@ class ComplaintController extends Controller
         }
 
         File::delete($evidenceFolderPathList);
-        File::delete($evidenceFolder);
+        File::deleteDirectory($evidenceFolder);
         File::delete($docxFile);
-        File::delete($caseNumberFolder);
+        File::deleteDirectory($caseNumberFolder);
     }
     private function insertEvidence($path, $complaintId, $type, $file, $fileName) {
         $file->move($path, $fileName);
@@ -146,8 +158,10 @@ class ComplaintController extends Controller
         ]);
     }
     public function allComplaints() {
-        $complaints = Complaint::all();
-        return ['complaint_list' => $complaints];
+        return Complaint::with('user')
+                        ->where('confirmed', '!=', 'NULL')
+                        ->latest('created_at')
+                        ->get();
     }
     public function isPrefect() {
         return (auth()->user()->user_type == 'prefect');
@@ -155,6 +169,13 @@ class ComplaintController extends Controller
     private function getSentComplaints() {
         return Complaint::with('user')
                ->where('confirmed', NULL)
+               ->latest('created_at')
+               ->get()
+               ->toArray();
+    }
+    private function getComplainantComplaint($id) {
+        return Complaint::with('user')
+               ->where('complainant_id', $id)
                ->latest('created_at')
                ->get()
                ->toArray();

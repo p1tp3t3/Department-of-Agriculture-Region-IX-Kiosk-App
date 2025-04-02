@@ -30,22 +30,25 @@ const PrefectComplaint = (props) => {
           [reloadType, setReloadType] = useState(""),
           [reloadLabel, setReloadLabel] = useState(""),
           
-          [requestList, setRequestList] = useState(props.reported_complaint_list)
+          [requestList, setRequestList] = useState(props.reported_complaint_list),
+          [complaintList, setComplaintList] = useState(props.complaint_list)
 
     useEffect(() => {
-        configBroadcast(
-            'private', 
-            `complaint.${props.user.id}.send`, 
-            'send complaint',
-            'SendComplaint', 
-            (event) => {
-                const complainant = event.response[0].user,
-                      icon = `../../user-assets/${complainant.username}/profile-${complainant.username}.jpg`
-
-                setRequestList((event != null) ? event.response : requestList)
-                notify(`${complainant.first_name} ${complainant.last_name} Reports A Complaint`, icon)
-            }
-        )
+        return () => {
+            configBroadcast(
+                'private', 
+                `complaint.${props.user.id}.send`, 
+                'send complaint',
+                'SendComplaint', 
+                (event) => {
+                    const complainant = event.response[0].user,
+                          icon = `../../user-assets/${complainant.username}/profile-${complainant.username}.jpg`
+    
+                    setRequestList((event != null) ? event.response : requestList)
+                    notify(`${complainant.first_name} ${complainant.last_name} Reports A Complaint`, icon)
+                }
+            )
+        }
     }, [])
     const handleSearch = (e) => {
         const val = e.target.value;
@@ -70,23 +73,50 @@ const PrefectComplaint = (props) => {
         openViewComplaint(true)
     }
     const setRequestActionEvent = (type, id) => {
-        let route = ''
+        let route = '',
+            confirmTxt = ''
         switch(type) {
             case 'confirm':
-                alert('confirm ' + id)
                 route = `/complaint/verify/${id}/confirm`
+                confirmTxt = 'Comfirming the Complaint'
                 break
             case 'cancel':
                 route = `/complaint/verify/${id}/cancel`
+                confirmTxt = 'Cancelling the Complaint'
                 break
         }
+        loadRegister(true, "text-wait", confirmTxt)
         getData(
-            route, 
-            'post',
+            'post', 
+            route,
             {},
-            (param)=>console.log('success'),
-            ()=>console.log('error')
+            setter,
+            (confirm) ? successConfirm : successCancel ,
+            error
         )
+    }
+    const setter = (s) => {
+        setRequestList(s.request)
+        setComplaintList(s.complaint)
+    }
+    const successConfirm = (e) => {
+        loadRegister(true, "success", "Complaint Confirmed Successfully")
+        removeLoad()
+    }
+    const successCancel = (e) => {
+        loadRegister(true, "success", "Complaint Cancel Successfully")
+        removeLoad()
+    }
+    const removeLoad = () => {
+        setTimeout(() => {
+            loadRegister(false)
+        }, 3000)
+    }
+    const error = () => {
+        loadRegister(true, "error", "Failed to Canceling Complaint")
+        setTimeout(() => {
+            loadRegister(false)
+        }, 3000)
     }
     const userType = [
         { val: "itrc", label: "ITRC" },
@@ -102,7 +132,6 @@ const PrefectComplaint = (props) => {
         { val: "complaint", label: "Complaints" },
     ];
 
-    console.log(props.l)
     return (
         <>
         <Reload
@@ -196,7 +225,7 @@ const PrefectComplaint = (props) => {
                                 type='prefect' 
                                 user={props.user} 
                                 setId={setId}
-                                list={props.complaint_list}
+                                list={complaintList}
                             />
                         </div>
                     </div>

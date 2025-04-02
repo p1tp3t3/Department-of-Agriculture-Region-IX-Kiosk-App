@@ -1,7 +1,7 @@
 import UpModal from "./up-modal"
 import FormTextfield from "../other/form-input"
 import FormButton from "../other/button"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { change, getData, sendData } from "../other/function"
 import { router } from "@inertiajs/react";
 
@@ -17,6 +17,17 @@ const AppointmentModal = (props) => {
         time_start: '',
         reason: ''
     })
+    useEffect(() => {
+        const date = new Date(props.date)
+        const formattedDate = date.getFullYear() + "-" + 
+                              String(date.getMonth() + 1).padStart(2, "0") + "-" + 
+                              String(date.getDate()).padStart(2, "0");
+        setAppointment((prev) => ({
+            ...prev,
+            date_appoint: formattedDate
+        }))
+    }, [appoint.date_appoint, props.date])
+    
     const handleChange = (e) => {
         change(e, setAppointment)
     }
@@ -35,7 +46,7 @@ const AppointmentModal = (props) => {
             <div className="w-full">
                 <form method="post" onSubmit={handleSubmit}>
                     <div className="text-[1.2em] pb-5">
-                        <h1><b>Appointment for {props.date}</b></h1>
+                        <h1><b>Appointment for {new Date(props.date).toDateString()}</b></h1>
                     </div>
                     <div>
                         <div className="w-full">
