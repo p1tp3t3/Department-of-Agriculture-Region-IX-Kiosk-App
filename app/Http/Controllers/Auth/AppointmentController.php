@@ -23,6 +23,7 @@ class AppointmentController extends Controller
         if(auth()->user()->user_type == 'prefect') {
             $props = array_merge($props, [
                 'appointment_request_list' => self::getReqList(),
+                'student_parent_list' => User::whereIn('user_type', ['student', 'parent'])->get()
             ]);
         }
         return Inertia::render("$isPrefect/appointment",  $props);

@@ -36,9 +36,9 @@ return new class extends Migration
                   ->nullable();
             $table->enum('request_type', ['schedule', 'reschedule', 'cancel'])
                   ->nullable();
-            $table->timestamp('date_time_appoint');
+            $table->dateTime('date_time_appoint');
             $table->text('description');
-            $table->boolean('confirmed')
+            $table->dateTime('confirmed_at')
                   ->nullable();
             $table->timestamp('created_at')
                   ->default(DB::raw("CURRENT_TIMESTAMP"));
@@ -60,5 +60,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('appointment');
+        Schema::dropIfExists('appointment_request');
     }
 };

@@ -42,6 +42,7 @@ const Appointment = (props) => {
             isEnableOuterClose={true} 
             date={date}
             id={props.user.user_id}
+            user_type={props.user.user_type}
         />
         <AuthLayout user={props.user}>
             <div className="w-full py-10 grid gap-10 relative">

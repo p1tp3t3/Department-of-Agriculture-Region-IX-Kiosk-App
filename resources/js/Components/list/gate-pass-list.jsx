@@ -63,10 +63,9 @@ const Row = (props) => {
             <td className="py-3">QRCode Picture</td>
             :
             <td className="py-2">
-                <div className="flex gap-5 items-center">
+                <div className="flex gap-2 items-center">
                     <ProfilePic
                         size={2.5}
-                        src={`../user-assets/${'kris62'}/profile-${'kris62'}.jpg`}
                         showActive={false}
                         activeBorderColor="border-white border-[3px]"
                     />

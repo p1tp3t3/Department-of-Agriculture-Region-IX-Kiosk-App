@@ -64,6 +64,7 @@ Route::middleware($student)->group(function() {
          ->name('type.student.dashboard');
     Route::get('/student/profile/{id}', [ProfileController::class, 'index']); 
     Route::get('/student/admission', [AdmissionController::class, 'index']); 
+    Route::post('/student/admission/create', [AdmissionController::class, 'store']); 
 });
 
 Route::middleware($prefect)->group(function() {
@@ -92,7 +93,7 @@ Route::middleware($prefect)->group(function() {
 
 Route::middleware($faculty)->group(function() {
     Route::get('/faculty/dashboard', [DashboardController::class, 'facultyDashboard'])
-    ->name('type.faculty.dashboard');
+         ->name('type.faculty.dashboard');  
     Route::get('/faculty/profile/{id}', [ProfileController::class, 'index']); 
     Route::get('/faculty/referral', [ReferralController::class, 'index']);
 });
@@ -125,7 +126,6 @@ Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
 Route::middleware($allUsers)->group(function() {
     Route::get('/complaint', [ComplaintController::class, 'index']);
     Route::post('/profile/{username}/edit', [ProfileController::class, 'update']);
-    //Route::get('/gatepass', [GatePassController::class, 'index']);
     Route::get('/all-users', function() {
         $account = new User();
         return $account->allUserAccount();
@@ -142,6 +142,10 @@ Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
      ->post('/complaint/verify/{id}/confirm', [ComplaintController::class, 'confirmComplaint']);
 Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
      ->post('/complainant/get/{id}', [ComplaintController::class, 'get']);
+Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
+      ->post('/referral/create', [ReferralController::class, 'store']); 
 
-/*Route::middleware($mdlwr['auth'])
-->post('/activity/status', [AccountController::class, 'setActivityStatus']);*/
+
+
+Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
+     ->get('/referral', [ReferralController::class, 'index']); 

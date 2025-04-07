@@ -8,6 +8,7 @@ import UserProfileList from "../list/search-user-list";
 import { getData,  configBroadcast } from "./function";
 import CallInModal from "../modal/call-in-modal";
 import { notify } from "./function";
+import SearchUserBar from "./search-user-bar";
 
 const AuthHeader = (props) => {
     const [pane, setOpenPanelId] = useState(null),
@@ -77,6 +78,7 @@ const AuthHeader = (props) => {
             closeModal={openCallIn} 
             pd={['px-5', 'py-7']}
             isEnableOuterClose={true} 
+            student_list={userList.account_list}
         />}
         <header
             className={`w-full ${
@@ -98,29 +100,23 @@ const AuthHeader = (props) => {
                             </button>
                         </Link>
                     )}
-                    <div className="relative w-[18rem]">
-                        <SearchBar
-                            setSearch={setSearch}
-                            name="search_user"
-                            search={search}
-                            isFocus={isSearchFocus}
-                            plc="Search Users"
-                            focus={focusSearch}
-                            handleSearch={handleSearch}
-                            w="w-full"
-                        />
-                        {search.length != 0 && (
-                            <div className="mt-2 absolute w-full">
-                                <UserProfileList
-                                    list={userList.account_list}
-                                    lim={7}
-                                    search={search}
-                                    authType={props.user.user_type}
-                                    withLink={true}
-                                />
-                            </div>
-                        )}
-                    </div>
+                    {/**
+                     *  <div className="relative w-[18rem]">
+                            <SearchUserBar 
+                                search={search}
+                                plc='Search Users'
+                                setSearch={setSearch}
+                                isSearchFocus={isSearchFocus}
+                                name='search_user'
+                                handleSearch={handleSearch}
+                                lim={7}
+                                focusSearch={focusSearch}
+                                list={userList.account_list}
+                                userType={props.user.user_type}
+                                withLink={true}
+                            />
+                        </div>
+                     */}
                 </div>
                 <div className="grid relative">
                     <div className="flex gap-2">

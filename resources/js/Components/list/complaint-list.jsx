@@ -52,7 +52,8 @@ const ComplaintList = (props) => {
                              status={e.complaint_status}
                              usr={e.user} 
                              date={readableDate(e.created_at)}
-                             setId={()=>props.setId(e.case_number)} 
+                             viewComplaint={()=>props.setId(e.case_number, 'c')}
+                             viewViolation={()=>props.setId(e.case_number, 'v')} 
                         />)
                     :
                     <tr>
@@ -96,11 +97,11 @@ const Row = (props) => {
             }
             <td className="py-2">{props.date}</td>
             <td className="py-2 flex gap-5">
-                <button type="button" onClick={props.setId}>
+                <button type="button" onClick={props.viewComplaint}>
                     <i className="fa-solid fa-eye"></i>
                 </button>
                 {(props.type == 'prefect') &&
-                <button type="button">
+                <button type="button" onClick={props.viewViolation}>
                     <i className="fa-solid fa-circle-exclamation"></i>
                 </button>}
             </td>

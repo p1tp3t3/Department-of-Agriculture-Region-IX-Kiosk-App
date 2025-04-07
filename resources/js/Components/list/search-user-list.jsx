@@ -62,7 +62,7 @@ const Row = (props) => {
         </Link>
         :
         <div 
-            className="flex px-2 py-1 items-center gap-2 hover:bg-gray-200 rounded-lg"
+            className="flex px-2 py-1 items-center gap-2 hover:bg-gray-200 rounded-lg cursor-pointer"
             onClick={props.event}
         >
             <div>

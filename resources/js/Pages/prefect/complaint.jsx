@@ -10,6 +10,7 @@ import { change } from "@/Components/other/function"
 import Reload from "@/Components/other/reload"
 import ViewComplaintModal from "@/Components/modal/view-complaint-modal"
 import { getData, configBroadcast, notify } from "@/Components/other/function"
+import IssueViolationModal from "@/Components/modal/issue-violation-modal"
 
 const PrefectComplaint = (props) => {
 
@@ -26,6 +27,8 @@ const PrefectComplaint = (props) => {
                 complaint_possible_offense: [],
                 complaint_description: '',
           }),
+          [issueViolation, openIssueViolation] = useState(false),
+
           [reload, setReload] = useState(false),
           [reloadType, setReloadType] = useState(""),
           [reloadLabel, setReloadLabel] = useState(""),
@@ -43,7 +46,7 @@ const PrefectComplaint = (props) => {
                 (event) => {
                     const complainant = event.response[0].user,
                           icon = `../../user-assets/${complainant.username}/profile-${complainant.username}.jpg`
-    
+                    
                     setRequestList((event != null) ? event.response : requestList)
                     notify(`${complainant.first_name} ${complainant.last_name} Reports A Complaint`, icon)
                 }
@@ -68,9 +71,13 @@ const PrefectComplaint = (props) => {
         setReloadType(t);
         setReloadLabel(l);
     };
-    const setId = (id) => {
+    const setId = (id, type) => {
         setComplainantId(id)
-        openViewComplaint(true)
+        if(type == 'c') {
+            openViewComplaint(true)
+        }else {
+            openIssueViolation(true)
+        }
     }
     const setRequestActionEvent = (type, id) => {
         let route = '',
@@ -114,9 +121,7 @@ const PrefectComplaint = (props) => {
     }
     const error = () => {
         loadRegister(true, "error", "Failed to Canceling Complaint")
-        setTimeout(() => {
-            loadRegister(false)
-        }, 3000)
+        removeLoad()
     }
     const userType = [
         { val: "itrc", label: "ITRC" },
@@ -138,6 +143,12 @@ const PrefectComplaint = (props) => {
             transition={isReload()}
             type={reloadType}
             label={reloadLabel}
+        />
+        <IssueViolationModal
+            close={issueViolation} 
+            closeModal={openIssueViolation} 
+            pd={['px-10', 'py-7']}
+            isEnableOuterClose={true} 
         />
         <ViewComplaintModal 
             close={viewComplaint} 

@@ -17,7 +17,7 @@ const ComplaintRequestList = (props) => {
                             user={e.user}
                             confirmEvent={() => props.actionEvent('confirm', e.case_number)}
                             cancelEvent={() => props.actionEvent('cancel', e.case_number)}
-                            setId={()=>props.setId(e.case_number)}
+                            setId={()=>props.setId(e.case_number, 'c')}
                         />
                     </div>)
                 :

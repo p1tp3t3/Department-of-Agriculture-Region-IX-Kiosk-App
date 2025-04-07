@@ -138,6 +138,8 @@ class User extends Authenticatable
             return $id->first();
         }
     }
+
+    
     public function itrc() {
         return $this->belongsTo(ITRC::class, 'user_id', 'user_id');
     }
@@ -162,10 +164,28 @@ class User extends Authenticatable
     public function complaintSubject() {
         return $this->hasMany(Complaint::class, 'student_id', 'user_id');
     }
+    public function admission() {
+        return $this->hasMany(Admission::class, 'student_id', 'user_id');
+    }
+    public function referral() {
+        return $this->hasMany(Referral::class, 'faculty_id', 'user_id');
+    }
+    public function referralReferred() {
+        return $this->hasMany(Referral::class, 'student_id', 'user_id');
+    }
     public function appointmentRequest() {
         return $this->hasMany(AppointmentRequest::class, 'user_id', 'user_id');
     }
     public function appointment() {
         return $this->hasMany(Appointment::class, 'user_id', 'user_id');
+    }
+    public function gatepass() {
+        return $this->hasMany(GatePass::class, 'user_id', 'user_id');
+    }
+    public function notificationSender() {
+        return $this->hasMany(Notifications::class, 'sender_id', 'user_id');
+    }
+    public function notificationReceiver() {
+        return $this->hasMany(Notifications::class, 'receiver_id', 'user_id');
     }
 }

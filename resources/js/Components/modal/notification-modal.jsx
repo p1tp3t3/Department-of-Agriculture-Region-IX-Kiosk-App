@@ -1,7 +1,28 @@
 import NormalNotif from "../card/notif/normal-notif"
+import { getData } from "../other/function"
+import { useState, useEffect } from "react"
 
 const NotificationModal = (props) => {
+
     const popup = (props.click) ? 'z-[1] opacity-1 visible' : 'z-[-1] opacity-0 invisible'
+    
+    const [count, setCount] = useState(0),
+          [notifList, setNotifList] = useState([])
+
+    const handlePaginate = () => {
+        getData(
+            'post',
+            '/notification/paginate',
+            { n: 6 },
+            setNotifListCount,
+            ()=>{},
+            ()=>{},
+        )
+    }
+    const setNotifListCount = (s) => {
+        setNotifList(s)
+        setCount(notifList.length)
+    }
 
     return (
         <div 
@@ -50,7 +71,8 @@ const NotificationModal = (props) => {
                     <div className="py-4 w-full">
                         <button 
                             type="button"
-                            className="w-full py-2 bg-gray-500 text-[0.8em] text-white rounded-md">
+                            className="w-full py-2 bg-gray-500 text-[0.8em] text-white rounded-md"
+                            onClick={handlePaginate}>
                             See Previous Notifications
                         </button>
                     </div>

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('complainant_id', 15);
             $table->string('student_id', 15);
             $table->text('complaint_description');
-            $table->boolean('confirmed')
+            $table->dateTime('confirmed_at')
                   ->nullable();
             $table->enum('complaint_status', ['pending', 'ongoing', 'solved', 'closed']);
             $table->text('complaint_summary')
@@ -36,6 +36,7 @@ return new class extends Migration
         Schema::create('complaint_possible_offense', function (Blueprint $table) {
             $table->integer('complaint_case_number');
             $table->string('possible_offense');
+
             $table->foreign('complaint_case_number')
                   ->references('case_number')
                   ->on('complaint')
@@ -45,6 +46,7 @@ return new class extends Migration
             $table->integer('complaint_case_number');
             $table->string('file_type', 3);
             $table->string('evidence_file');
+
             $table->foreign('complaint_case_number')
                   ->references('case_number')
                   ->on('complaint')

@@ -1,18 +1,18 @@
 import UpModal from "./up-modal"
 
-const RequestReferralModal = (props) => {
+const ViewViolationModal = (props) => {
     return (
         <UpModal
             close={props.close} 
-            isEnableOuterClose={props.isEnableOuterClose}
             closeModal={props.closeModal}
+            isEnableOuterClose={props.isEnableOuterClose}
             pd={props.pd}
             bgColor='bg-white'
-            w='w-[28rem]'>
+            w='w-[40rem]'> 
             <div>
-                request referral
+                view violation modal
             </div>
         </UpModal>
     )
 }
-export default RequestReferralModal
+export default ViewViolationModal

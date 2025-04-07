@@ -1,14 +1,12 @@
 import UpModal from "./up-modal"
 import FormTextfield from "../other/form-input"
-import UserProfileList from "../list/search-user-list"
 import FormButton from "../other/button"
 import './style.css'
-import SearchBar from "../other/search-bar"
 import { useState, useRef, useEffect } from "react"
 import ProfilePic from "../other/profile-pic"
-import DropdownField from "../other/dropdown"
 import { sendData } from "../other/function"
-
+import SearchUserBar from "../other/search-user-bar"
+import CheckBoxButton from "../other/checkbox"
 
 const IssueComplaintModal = (props) => {
     
@@ -141,13 +139,41 @@ const IssueComplaintModal = (props) => {
         setSearchedStudent(f)
         setSearch('')
     }
-
     const lvl = [
         { val: 1, label: "1st Year" },
         { val: 2, label: "2nd Year" },
         { val: 3, label: "3rd Year" },
         { val: 4, label: "4th Year" },
     ]
+
+    const minor = [
+        {  value: 'v1', label: 'Possible-Offense-1' },
+        {  value: 'v2', label: 'Possible-Offense-2' },
+        {  value: 'v3', label: 'Possible-Offense-3' },
+        {  value: 'v4', label: 'Possible-Offense-4' },
+        {  value: 'v5', label: 'Possible-Offense-5' },
+        {  value: 'v6', label: 'Possible-Offense-6' },
+        {  value: 'v7', label: 'Possible-Offense-7' },
+        {  value: 'v8', label: 'Possible-Offense-8' },
+        {  value: 'v9', label: 'Possible-Offense-9' },
+        {  value: 'v10', label: 'Possible-Offense-10' },
+
+    ]
+    const renderOffense = (s) => {
+        const l = []
+        let a = 0
+        while(a < s) {
+            l.push(<div>Offense 1</div>)
+            a++
+        }
+        return l.map((e, i) => <span 
+                                   key={i} 
+                                   className="py-2 px-3 bg-red-300 rounded-md text-[0.8em] flex-grow-0 flex-shrink-0"
+                                >
+                                   {e}
+                               </span>
+        )
+    }
     return (
         <UpModal
             close={props.close}
@@ -155,39 +181,31 @@ const IssueComplaintModal = (props) => {
             isEnableOuterClose={props.close}
             closeModal={props.closeModal}
             bgColor="bg-white"
-            w="w-[60rem]">
+            w="w-[40rem]">
             <div className="w-full">
                 <div className="pt-3 text-[1.2em]">
                     <h1><b>Who do you want to Complaint?</b></h1>
                 </div>
                 <div className="py-3 w-full">
                     <form onSubmit={handleSubmit} method="post">
-                        <div>
+                        <div className="grid gap-3">
                             <div className="grid gap-4">
                                 <div className="grid gap-2">
-                                    <div className="w-full relative">
-                                        <SearchBar
+                                    <div className="w-full relative z-10">
+                                        <SearchUserBar
                                             setSearch={setSearch}
                                             name="search_student"
                                             search={search}
                                             isFocus={isSearchFocus}
-                                            plc="Search Student Name as Subject of Complaint"
+                                            plc="Search Student for Subject to Complaint"
                                             focus={focusSearch}
                                             handleSearch={handleSearch}
-                                            w="w-full"
+                                            lim={5}
+                                            list={props.student_list}
+                                            def='Students Not Found'
+                                            withLink={false}
+                                            click={getSearchedStudent}
                                         />
-                                        {search.length != 0 && (
-                                            <div className="mt-2 absolute w-full z-10">
-                                                <UserProfileList
-                                                    list={props.student_list}
-                                                    lim={6}
-                                                    search={search}
-                                                    withLink={false}
-                                                    default="Student Not Found"
-                                                    event={getSearchedStudent}
-                                                />
-                                            </div>
-                                        )}
                                     </div>
                                     <div className="grid gap-1">
                                         {(searchedStudent) &&
@@ -204,22 +222,14 @@ const IssueComplaintModal = (props) => {
                                 </div>
                                 <div>
                                     <div>
-                                        <div>
-                                            <div>
-                                                <div>Student Possible Offense</div>
-                                                <DropdownField
-                                                    default={{
-                                                        value: "",
-                                                        label: "Select Offense",
-                                                    }}
-                                                    name="offense"
-                                                    list={lvl}
+                                        <div>Student Possible Offenses</div>
+                                        <div >
+                                            <div className="w-full overflow-hidden overflow-y-auto h-[10rem]">
+                                                <CheckBoxButton
+                                                    name="possible_offense"
+                                                    list={minor}
+                                                    id={1}
                                                 />
-                                                <div className="flex gap-2 flex-wrap">
-                                                    <div className="text-[0.9em] px-2 py-1 bg-gray-200 rounded-md">
-                                                        <div className="flex gap-3 items-center">Offense<button type="button"><i className="fa-solid fa-xmark"></i></button></div>
-                                                    </div>
-                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -237,11 +247,11 @@ const IssueComplaintModal = (props) => {
                                     />
                                 </div>
                             </div>
-                            <div>
+                            <div className="grid gap-2">
                                 <div>Provide Strong Evidences (If Any)</div>
                                 <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <div>1 - 5 Pictures (jpg or png file only)</div>
+                                    <div className="grid gap-2">
+                                        <div className="text-[0.9em]">1 - 5 Pictures (jpg or png file only)</div>
                                         <div>
                                             {(picture_list.length != 0)
                                             ?
@@ -265,7 +275,7 @@ const IssueComplaintModal = (props) => {
                                             :
                                             <label htmlFor="pic_file" className="cursor-pointer h-[10rem] grid place-items-center border-[4px] border-gray-500 border-dashed rounded-lg">
                                                 <div className="text-[0.8em]">
-                                                    Upload Pictures Here Up To 3MB
+                                                    Upload Pictures Here Up To 1.5MB
                                                 </div>
                                             </label>
                                             }
@@ -280,8 +290,8 @@ const IssueComplaintModal = (props) => {
                                             />
                                         </div>
                                     </div>
-                                    <div>
-                                        <div>1 Video (mp4 or wav file only)</div>
+                                    <div className="grid gap-2">
+                                        <div className="text-[0.9em]">1 Video (mp4 or wav file only)</div>
                                         {(video_list.length != 0)
                                         ?
                                         <div className="grid gap-3">
@@ -320,9 +330,9 @@ const IssueComplaintModal = (props) => {
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div className="w-full flex justify-end">
-                            <FormButton label='Submit' type="submit" />
+                            <div className="w-full flex justify-end">
+                                <FormButton label='Submit' type="submit" />
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -335,7 +345,7 @@ const IssueComplaintModal = (props) => {
 
 const SubjectedStudent = (props) => {
     return (
-        <div className=" grid relative">
+        <div className="grid relative">
             <div className="absolute">
                 <button 
                     type="button" 

@@ -157,6 +157,8 @@ const PrefectAppointment = (props) => {
             isEnableOuterClose={true} 
             date={date}
             id={props.user.id}
+            user_type={props.user.user_type}
+            student_parent_list={props.student_parent_list}
         />
         <AuthLayout user={props.user}>
             <div className="w-full py-10 grid gap-10 relative">

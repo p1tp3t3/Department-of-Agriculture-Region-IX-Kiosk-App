@@ -15,14 +15,25 @@ return new class extends Migration
         Schema::create('admission', function (Blueprint $table) {
             $table->integer('id')
                   ->autoIncrement();
-            $table->string('student_id');
-            $table->boolean('confirmed');
+            $table->string('student_id', 15);
+            $table->dateTime('confirmed_at')
+                  ->nullable();
             $table->timestamp('created_at')
-                  ->default(now());
+                  ->default(DB::raw('CURRENT_TIMESTAMP'));
+
+            $table->foreign('student_id')
+                  ->references('user_id')
+                  ->on('users')
+                  ->cascadeOnDelete();
         });
         Schema::create('admission_reason', function (Blueprint $table) {
             $table->integer('admission_id');
-            $table->string('student_id');
+            $table->string('reason');
+            
+            $table->foreign('admission_id')
+                  ->references('id')
+                  ->on('admission')
+                  ->cascadeOnDelete();
         });
     }
 

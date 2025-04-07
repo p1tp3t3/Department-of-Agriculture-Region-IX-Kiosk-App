@@ -35,7 +35,7 @@ const StudentSideBar = (props) => {
                                 <i className="fa-solid fa-user"></i><div>Complaint</div>
                             </li>
                         </Link>
-                        <Link href="/admission">
+                        <Link href="/student/admission">
                             <li className={listStyle}>
                                 <i className="fa-solid fa-user"></i><div>Admission</div>
                             </li>

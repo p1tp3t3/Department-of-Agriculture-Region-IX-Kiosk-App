@@ -89,7 +89,13 @@ class ComplaintController extends Controller
         $prefect = User::where('user_type', 'prefect')
                         ->where('activate', true)
                         ->first();
-        broadcast(new SendComplaint(self::getSentComplaints(), $prefect->id));
+        if(!self::isPrefect()) {
+            broadcast(new SendComplaint(self::getSentComplaints(), $prefect->id));
+        }else {
+            return response()->json([
+                'complaint' => self::allComplaints()
+            ]);
+        }
     }
     public function confirmComplaint($id) {
         Complaint::where('case_number', $id)

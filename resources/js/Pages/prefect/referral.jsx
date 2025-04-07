@@ -1,23 +1,25 @@
 import AuthLayout from "@/Layouts/auth-layout"
-import RequestReferralModal from "@/Components/modal/request-referral-modal"
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import ReferralList from "@/Components/list/referral-list"
+import ViewReferralModal from "@/Components/modal/view-referral-modal"
 
 const PrefectReferral = (props) => {
-    const [requestReferral, openRequestReferral] = useState(false)
+    const [viewReferral, openViewReferral] = useState(false),
+          [id, setId] = useState('')
 
-    const [data, setData] = useState({
-        reason: "",
-        other_reason: "",
-    });
+    const setViewReferralId = (i) => {
+        openViewReferral(true)
+        setId(i)
+    }
     return (
         <>
-        <RequestReferralModal 
-            close={requestReferral}
-            closeModal={openRequestReferral}
-            val={data}
-            setter={setData}
-            pd={["px-5", "py-7"]}
-            isEnableOuterClose={true}
+        <ViewReferralModal 
+            close={viewReferral} 
+            closeModal={openViewReferral} 
+            pd={['px-10', 'py-7']}
+            isEnableOuterClose={true} 
+            setId={setViewReferralId}
+            id={id}
         />
         <AuthLayout user={props.user}>
             <div className="w-full py-10">
@@ -28,7 +30,10 @@ const PrefectReferral = (props) => {
                         </h1>
                     </div>
                     <div className="w-full">
-
+                        <ReferralList 
+                            list={props.referral}
+                            style={true} 
+                        />
                     </div>
                 </div>
             </div>

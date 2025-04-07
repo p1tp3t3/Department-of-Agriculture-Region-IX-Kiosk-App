@@ -16,7 +16,7 @@ class FacultyAuthenticable
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if((auth()->check() && auth()->user()->auth_type != 'faculty') || !auth()->check()) {
+        if((auth()->check() && auth()->user()->user_type != 'faculty') || !auth()->check()) {
             return Inertia::location(route('type.user'));
         }
         return $next($request);

@@ -17,18 +17,20 @@ return new class extends Migration
             $table->string('user_id');
             $table->string('qrcode_source_code')
                   ->unique();
-            $table->boolean('confirmed')
-                  ->nullable();
             $table->timestamp('confirmed_at')
                   ->nullable();
             $table->timestamp('date_time_expiration')
                   ->nullable();
             $table->timestamp('created_at')
-                  ->default(now());
+                  ->default(DB::raw("CURRENT_TIMESTAMP"));
         });
         Schema::create('gate_pass_reason', function (Blueprint $table) {
             $table->integer('gatepass_id');
             $table->text('reason');
+            $table->foreign('gatepass_id')
+                  ->references('id')
+                  ->on('gate_pass')
+                  ->cascadeOnDelete();
         });
     }
 

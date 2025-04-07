@@ -19,6 +19,11 @@ return new class extends Migration
             $table->text('description');
             $table->timestamp('created_at')
                   ->default(DB::raw('CURRENT_TIMESTAMP'));
+
+            $table->foreign('user_id')
+                  ->references('user_id')
+                  ->on('users')
+                  ->cascadeOnDelete();
         });
     }
 
