@@ -129,10 +129,10 @@ export const configBroadcast = (type, broadcast, message, event, callBack = (e)=
             break
     }
 }
-export const notify = (b, i) => {
+export const notify = (t, b, i) => {
     if ("Notification" in window) {
         if (Notification.permission === "granted") {
-            new Notification("Notification", {
+            new Notification(t, {
                 body: b,
                 icon: i,
             });

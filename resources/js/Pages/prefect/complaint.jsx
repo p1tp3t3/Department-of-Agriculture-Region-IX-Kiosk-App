@@ -37,21 +37,20 @@ const PrefectComplaint = (props) => {
           [complaintList, setComplaintList] = useState(props.complaint_list)
 
     useEffect(() => {
-        return () => {
-            configBroadcast(
-                'private', 
-                `complaint.${props.user.id}.send`, 
-                'send complaint',
-                'SendComplaint', 
-                (event) => {
-                    const complainant = event.response[0].user,
-                          icon = `../../user-assets/${complainant.username}/profile-${complainant.username}.jpg`
-                    
-                    setRequestList((event != null) ? event.response : requestList)
-                    notify(`${complainant.first_name} ${complainant.last_name} Reports A Complaint`, icon)
-                }
-            )
-        }
+        configBroadcast(
+            'private', 
+            `complaint.${props.user.id}.send`, 
+            'send complaint',
+            'SendComplaint', 
+            (event) => {
+                console.log('broadcasted')
+                const complainant = event.response[0].user,
+                        icon = `../../user-assets/${complainant.username}/profile-${complainant.username}.jpg`
+
+                setRequestList((event != null) ? event.response : requestList)
+                notify(`${complainant.first_name} ${complainant.last_name} Reports A Complaint`, icon)
+            }
+        )
     }, [])
     const handleSearch = (e) => {
         const val = e.target.value;
@@ -168,6 +167,8 @@ const PrefectComplaint = (props) => {
             student_list={props.students}
             reload={loadRegister}
             change={handleChange}
+            user={props.user}
+            all_users={props.all_users}
         />
         <AuthLayout user={props.user}>
             <div className="w-full py-10">
@@ -180,7 +181,7 @@ const PrefectComplaint = (props) => {
                                 className="px-4 py-2 bg-blue-700 text-[0.9em] text-white rounded"
                                 onClick={() => openIssueComplaint(true)}
                             >
-                                Direct Complaint
+                                Issue Complaint
                             </button>
                             <button 
                                 type="button"

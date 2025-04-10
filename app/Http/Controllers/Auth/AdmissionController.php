@@ -12,10 +12,18 @@ class AdmissionController extends Controller
 {
     public function index() {
         $isPrefect = self::isPrefect() ? 'prefect' : 'student';
-
-        return Inertia::render("$isPrefect/admission", [
+        $props = [
             'user' => auth()->user()
-        ]);
+        ];
+        if(self::isPrefect()) {
+            $props = array_merge($props, [
+                'admission_request_list' => Admission::with('user') 
+                                                     ->where('confirmed', NULL)
+                                                     ->get()
+            ]);
+        } 
+
+        return Inertia::render("$isPrefect/admission", $props);
     }
     public function store(Request $request) {
         $reason = $request->admission_reason;
@@ -56,8 +64,18 @@ class AdmissionController extends Controller
                         ->latest('created_at')
                         ->get();
     }
-    public function rejectAdmission(Request $request) {
-        
+    public function get($id) {
+        return Admission::with(['user' => function($q) {
+            $q->with(['student' => function($p) {
+                $p->with('program');
+            }]);
+        }, 'admissionReason'])
+                        ->where('id', $id)
+                        ->first();
+    }
+    public function rejectAdmission($id) {
+        Admission::where('id', $id)
+                 ->delete();
     }
     private function isPrefect() {
         return auth()->user()->user_type == 'prefect';

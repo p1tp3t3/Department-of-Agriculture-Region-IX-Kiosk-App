@@ -32,6 +32,7 @@ const Admission = (props) => {
             pd={['px-10', 'py-7']}
             isEnableOuterClose={true} 
             reload={loadRegister}
+            id={props.user.user_id}
         />
         <AuthLayout user={props.user}>
             <div className="w-full py-10">

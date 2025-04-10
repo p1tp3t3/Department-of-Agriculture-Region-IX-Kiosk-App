@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\ReferralController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\DashboardController;
 use App\Http\Controllers\Auth\AccountController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\AppointmentController;
 use App\Models\User;
@@ -71,6 +72,7 @@ Route::middleware($prefect)->group(function() {
     Route::get('/prefect/dashboard', [DashboardController::class, 'prefectDashboard'])
          ->name('type.prefect.dashboard');
 
+    Route::post('/prefect/call-in', [NotificationController::class, 'notifyCallIn']); 
     Route::get('/prefect/profile/{id}', [ProfileController::class, 'index']); 
     Route::get('/prefect/complaints', [ComplaintController::class, 'index']); 
     Route::get('/prefect/referrals', [ReferralController::class, 'index']); 
@@ -143,7 +145,15 @@ Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
 Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
      ->post('/complainant/get/{id}', [ComplaintController::class, 'get']);
 Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
-      ->post('/referral/create', [ReferralController::class, 'store']); 
+     ->post('/referral/create', [ReferralController::class, 'store']); 
+Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
+     ->post('/admission/get/{id}', [AdmissionController::class, 'get']);
+Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
+     ->post('/gatepass/create', [GatePassController::class, 'gatepassRequest']);
+Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
+     ->post('/gatepass/verify/{id}/cancel', [GatePassController::class, 'disapproveGatePassRequest']);
+Route::middleware([$mdlwr['auth'], $mdlwr['activate']])
+     ->post('/gatepass/verify/{id}/confirm', [GatePassController::class, 'approveGatePassRequest']);
 
 
 

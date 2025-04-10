@@ -8,9 +8,17 @@ import AppointmentRequestList from "@/Components/list/appointment-request-list"
 import ScheduledUserModal from "@/Components/modal/view-scheduled-user-modal"
 import { configBroadcast, getData } from "@/Components/other/function"
 import Reload from "@/Components/other/reload"
+import ValidationModal from "@/Components/modal/validation/validate-modal"
 
 const PrefectAppointment = (props) => {
     const [appoint, openAppoint] = useState(false),
+          [formLabel, setFormLabel] = useState(''),
+
+          [validation, openValidation] = useState(false),
+          [valid, isValid] = useState(false),
+
+          [validationLabel, setValidationLabel] = useState(''),
+    
           [mY, setMonthYear] = useState(''),
           [history, openHistory] = useState(false),
           [scheduledUser, openScheduledUser] = useState(false),
@@ -41,6 +49,7 @@ const PrefectAppointment = (props) => {
     const openAppointmentModal = (date) => {
         openAppoint(true)
         setDate(date)
+        setFormLabel(`Schedule for ${new Date(date).toDateString()} Appointment`)
     }
     const openAppointmentRequestModal = (i) => {
         openAppointmentRequest(true)
@@ -131,6 +140,20 @@ const PrefectAppointment = (props) => {
             type={reloadType}
             label={reloadLabel}
         />
+        <ValidationModal 
+            close={validation} 
+            closeModal={openValidation} 
+            pd={['px-5', 'py-3']}
+            isEnableOuterClose={false} 
+            label="Are You Sure You Want To Schedule Your Appointment"
+            btn={[
+                { Schedule: () => {
+                    isValid(true)
+                    openValidation(false)
+                } },
+                { Cancel: () => openValidation(false) }
+            ]}
+        />
         <ViewAppointmentRequestModal 
             close={request} 
             id={reqId}
@@ -151,6 +174,7 @@ const PrefectAppointment = (props) => {
             isEnableOuterClose={true} 
         />
         <AppointmentModal 
+            label={formLabel}
             close={appoint} 
             closeModal={openAppoint} 
             pd={['px-5', 'py-7']}
@@ -159,6 +183,9 @@ const PrefectAppointment = (props) => {
             id={props.user.id}
             user_type={props.user.user_type}
             student_parent_list={props.student_parent_list}
+            openValidation={openValidation}
+            valid={valid}
+            isValid={isValid}
         />
         <AuthLayout user={props.user}>
             <div className="w-full py-10 grid gap-10 relative">

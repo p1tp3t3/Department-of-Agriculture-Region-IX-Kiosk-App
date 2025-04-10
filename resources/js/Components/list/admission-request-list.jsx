@@ -1,3 +1,4 @@
+import { readableDate } from "../other/function"
 import ProfilePic from "../other/profile-pic"
 
 const AdmissionRequestList = (props) => {
@@ -11,10 +12,8 @@ const AdmissionRequestList = (props) => {
                     <th className="py-3">Action</th>
                 </thead>
                 <tbody>
-                    <Row />
-                    <Row />
-                    <Row />
-                    <Row />
+                    {(props.list != null) &&
+                     props.list.map((e, i) => <Row data={e} events={props.events} />)}
                 </tbody>
             </table>
         </div>
@@ -22,6 +21,7 @@ const AdmissionRequestList = (props) => {
 }
 const Row = (props) => {
     const btn = "px-2 py-1 text-[0.8em] text-white rounded-md"
+    const path = window.location.pathname.includes('prefect') ? '../' : '../../'
 
     return (
         <tr>
@@ -31,27 +31,38 @@ const Row = (props) => {
             <td className="py-2">
                 <div className="flex gap-2 w-full">
                     <div>
-                        <ProfilePic size={2} />
+                        <ProfilePic 
+                            src={`${path}user-assets/${props.data.user.username}/profile-${props.data.user.username}.jpg`}
+                            size={2} 
+                        />
                     </div>
                     <div className="w-full grid gap-2">
                         <div>
-                            <div className="text-[0.9em]"><b>User's name</b></div>
-                            <div className="text-[0.8em]">Username</div>
+                            <div className="text-[0.9em]"><b>{`${props.data.user.first_name} ${props.data.user.last_name}`}</b></div>
+                            <div className="text-[0.8em]">{`${props.data.user.username}`}</div>
                         </div>
                     </div>
                 </div>
             </td>
             <td className="py-2">
-                yesterday
+                {readableDate(props.data.created_at)}
             </td>
             <td className="py-2 flex gap-2">
-                <button type="button">
+                <button 
+                    type="button"
+                    onClick={() => props.events(props.data.id, 'view')}>
                     <i className="fa-solid fa-eye"></i>
                 </button>
-                <button type="button" className={`${btn} bg-green-500`}>
+                <button 
+                    type="button" 
+                    className={`${btn} bg-green-500`}
+                    onClick={() => props.events(props.data.id, 'confirm')}>
                     Approve
                 </button>
-                <button type="button" className={`${btn} bg-red-500`}>
+                <button 
+                    type="button" 
+                    className={`${btn} bg-red-500`}
+                    onClick={() => props.events(props.data.id, 'cancel')}>
                     Disapprove
                 </button>
             </td>

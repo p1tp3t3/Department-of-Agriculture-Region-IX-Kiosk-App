@@ -1,3 +1,4 @@
+import { readableDate } from "../other/function"
 import ProfilePic from "../other/profile-pic"
 import { useState } from "react"
 
@@ -23,11 +24,8 @@ const GatePassRequestList = (props) => {
                     <th className="py-3 text-start">Action</th>
                 </thead>
                 <tbody>
-                    <Row />
-                    <Row />
-                    <Row />
-                    <Row />
-                    <Row />
+                    {(props.list != null) &&
+                    props.list.map((e, i) => <Row data={e} events={props.events} />)}
                 </tbody>
             </table>
         </div>
@@ -38,37 +36,37 @@ const Row = (props) => {
     return (
         <tr>
             <td className="py-2 text-[0.9em]">
-                {`1`}
+                {props.data.id}
             </td>
             <td className="py-2">
                 <div className="flex gap-5 items-center">
                     <ProfilePic
                         size={2.5}
-                        src={`../user-assets/${'kris62'}/profile-${'kris62'}.jpg`}
-                        showActive={false}
-                        activeBorderColor="border-white border-[3px]"
+                        src={`../user-assets/${props.data.user.username}/profile-${props.data.user.username}.jpg`}
                     />
                     <div>
-                        <h1 className="text-[0.9em] font-[900]">{`${
-                            'first name'
-                        } ${
-                            'last name'
-                        }`}</h1>
-                        <p className="text-[0.7em]">{`${'username'}`}</p>
+                        <h1 className="text-[0.9em] font-[900]">{`${props.data.user.first_name} ${props.data.user.last_name}`}</h1>
+                        <p className="text-[0.7em]">{`${props.data.user.username}`}</p>
                     </div>
                 </div>
             </td>
             <td className="py-2 text-[0.9em]">
-                {`yesterday`}
+                {readableDate(props.data.created_at)}
             </td>
             <td className="py-2 text-[0.9em] flex gap-2">
                 <button type="button">
                     <i className="fa-solid fa-eye"></i>
                 </button>
-                <button type="button" className={`${btn} bg-green-500`}>
+                <button 
+                    type="button" 
+                    className={`${btn} bg-green-500`}
+                    onClick={() => props.events(props.data.id, 'confirm')}>
                     Approve
                 </button>
-                <button type="button" className={`${btn} bg-red-500`}>
+                <button 
+                    type="button" 
+                    className={`${btn} bg-red-500`}
+                    onClick={() => props.events(props.data.id, 'cancel')}>
                     Disapprove
                 </button>
             </td>

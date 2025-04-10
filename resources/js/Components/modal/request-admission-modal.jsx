@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 
 const RequestAdmissionModal = (props) => {
     const [data, setData] = useState({
+        student_id: props.id,
         admission_reason: [],
         other_reason: ''
     })

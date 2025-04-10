@@ -10,16 +10,17 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class CallInStudent
+class CallInStudent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     /**
      * Create a new event instance.
      */
-    public function __construct()
+    public $request;
+    public function __construct($request)
     {
-        //
+        $this->request = $request;
     }
 
     /**
@@ -29,8 +30,16 @@ class CallInStudent
      */
     public function broadcastOn(): array
     {
+        $receiver = $this->request['receiver_id'];
+
         return [
-            new PrivateChannel('channel-name'),
+            new PrivateChannel("call_in.{$receiver}"),
+        ];
+    }
+    public function broadcastWith() {
+        return [
+            'type' => 'call_in',
+            'response' => $this->request
         ];
     }
 }

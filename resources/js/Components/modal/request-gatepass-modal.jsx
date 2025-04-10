@@ -1,29 +1,56 @@
 import UpModal from "./up-modal"
-import RadioButton from "../other/radio"
+import CheckBoxButton from "../other/checkbox"
 import FormTextfield from "../other/form-input"
 import FormButton from "../other/button"
 import { change, sendData } from "../other/function"
+import { useState } from "react"
 
 const RequestGatePassModal = (props) => {
-
+    
+    const [data, setData] = useState({
+        user_id: props.user_id,
+        reason: [],
+        other_reason: "",
+    });
     const handleChange = e => {
-        change(e, props.setData)
+        change(e, setData)
+    }
+    const handleCheck = (e) => {
+        const form = e.target.form || e.currentTarget.closest("form") || document;
+        const checked = form.querySelectorAll('input[name="reason[]"]:checked');
+        const values = Array.from(checked).map((input) => input.value);
+    
+        setData((prev) => ({
+            ...prev,
+            reason: values
+        }));
     }
     const handleSubmit = e => {
         e.preventDefault()
-        if(props.data.reason != null || props.data.reason != null) {
-            sendData('/gatepass/generate', props.data , successSubmit, errorSubmit)
-        }
+        props.reload(true, "text-wait", "Your Gate Pass is Generating")
+        sendData(
+            `/gatepass/create`, 
+            data, 
+            success, 
+            error
+        )
     }
-    const successSubmit = () => {
-        console.log('success')
+    const success = (e) => {
+        props.reload(true, "success", "Gate Pass Created Successfully")
+        removeLoad()
     }
-    const errorSubmit = () => {
-        console.log('error')
+    const removeLoad = () => {
+        setTimeout(() => {
+            props.reload(false)
+        }, 3000)
+    }
+    const error = () => {
+        props.reload(true, "error", "Failed to Generate Gate Pass")
+        removeLoad()
     }
     const radioOption = [
-        { val: 'lost_id_wt_afdvt_f_lst' , label: 'Lost ID (With Affidavit of Lost)'},
-        { val: 'request_new_id' , label: 'Request For New ID'},
+        { val: 'Lost ID (With Affidavit of Lost)' , label: 'Lost ID (With Affidavit of Lost)'},
+        { val: 'Request For New ID' , label: 'Request For New ID'},
     ]
     return (
         <UpModal
@@ -42,13 +69,13 @@ const RequestGatePassModal = (props) => {
                             </div>
                             <div className="grid gap-3">
                                 <div>
-                                    <RadioButton 
+                                    <CheckBoxButton 
                                         name='reason' 
                                         id='reason' 
                                         label='Reason to Request Gate Pass' 
                                         flex={false}
                                         list={radioOption}
-                                        change={handleChange}
+                                        change={handleCheck}
                                     />
                                 </div>
                                 <div>
@@ -57,6 +84,7 @@ const RequestGatePassModal = (props) => {
                                         label='Other Reason'
                                         name='other_reason'
                                         id='other_reason'
+                                        val={data.other_reason}
                                         error={props.error}
                                         change={handleChange} 
                                         color={{ border: 'border-blue-700', bg: 'bg-gray-200' }}

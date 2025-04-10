@@ -3,8 +3,6 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "@inertiajs/react";
 import NotificationModal from "../modal/notification-modal";
 import AccountModal from "../modal/account-modal";
-import SearchBar from "./search-bar";
-import UserProfileList from "../list/search-user-list";
 import { getData,  configBroadcast } from "./function";
 import CallInModal from "../modal/call-in-modal";
 import { notify } from "./function";
@@ -12,13 +10,13 @@ import SearchUserBar from "./search-user-bar";
 
 const AuthHeader = (props) => {
     const [pane, setOpenPanelId] = useState(null),
-        panel = useRef({ notif: null, profile: null }),
-        [isSearchFocus, focusSearch] = useState(false),
-        [search, setSearch] = useState(""),
-        [userList, setUserList] = useState([]),
-        [notifList, setNotifList] = useState(props.notif_list),
-        [countNotif, setCountNotif] = useState(12),
-        [callIn, openCallIn] = useState(false)
+          panel = useRef({ notif: null, profile: null }),
+          [isSearchFocus, focusSearch] = useState(false),
+          [search, setSearch] = useState(""),
+          [userList, setUserList] = useState([]),
+          [notifList, setNotifList] = useState((props.notif_list != null) ? props.notif_list : []),
+          [countNotif, setCountNotif] = useState(0),
+          [callIn, openCallIn] = useState(false)
 
     useEffect(() => {
         const handlePopUpRemove = (e) => {
@@ -47,7 +45,8 @@ const AuthHeader = (props) => {
 
     
     useEffect(() => {
-        /*configBroadcast(
+        /*
+        configBroadcast(
             'private', 
             `complaint.${props.user.id}.send`, 
             'notify send complaint',
@@ -57,7 +56,26 @@ const AuthHeader = (props) => {
                 //checkNotifList(event.notification_list)
             }
         )*/
+        if(props.user.user_type == 'student') {
+            console.log('student will be office call by the prefect')
+            configBroadcast(
+                'private', 
+                `call_in.${props.user.user_id}`, 
+                'notify receive call in',
+                'CallInStudent', 
+                (event) => {
+                    const s = (props.user.sex != 'm') ? 'Ms.' : 'Mr.'
+                    const name = `${props.user.first_name} ${props.user.last_name}`,
+                          desc = event.response.content,
+                          icon = `../user-assets/${props.user.username}/profile-${props.user.username}.jpg`   
+
+                    setNotifList((prev) => [...prev, event.response])
+                    notify(`Hello ${s} ${name}`, desc, icon)
+                }
+            )
+        }
     }, [])
+    useEffect(() => { setCountNotif(notifList.length)}, [notifList])
 
 
     const handleSearch = (e) => {
@@ -137,18 +155,19 @@ const AuthHeader = (props) => {
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleTogglePanel("notif");
-                                    document.getElementById(
+                                    /*document.getElementById(
                                         "notif-num"
-                                    ).style.display = "none";
+                                    ).style.display = "none";*/
                                 }}
                             >
                                 <i className="fa-solid fa-bell"></i>
+                                {(notifList.length != 0) &&
                                 <div
                                     id="notif-num"
                                     className="absolute w-[1.2rem] self-end justify-self-end top-6 h-[1.2rem] text-[0.5em] grid place-items-center bg-red-600 text-white rounded-[100%]"
                                 >
                                     {countNotif < 10 ? countNotif : "+9"}
-                                </div>
+                                </div>}
                             </button>
                         </div>
                         <div

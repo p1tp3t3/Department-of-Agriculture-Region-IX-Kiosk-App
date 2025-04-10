@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\CallInStudent;
 use App\Events\NotifyUser;
 use App\Models\Notifications;
 use Illuminate\Http\Request;
@@ -9,8 +10,17 @@ use Illuminate\Http\Request;
 class NotificationController extends Controller
 {
     public function notifyCallIn(Request $request) {
-        self::store($request, 'call_in');
-        broadcast(new NotifyUser());
+        //self::store($request, 'call_in');
+        $data = [
+            'notif_type' => 'call_in',
+            'sender_id' => $request->sender_id,
+            'receiver_id' => $request->receiver_id,
+            'content' => $request->call_in_reason,
+            'notify_program_head' => $request->notify_program_head,
+            'notify_faculty' => $request->notify_faculty,
+            'read_since' => NULL,
+        ];
+        broadcast(new CallInStudent($data));
     }
     public function notifyComplaint(Request $request) {
         self::store($request, 'complaint');

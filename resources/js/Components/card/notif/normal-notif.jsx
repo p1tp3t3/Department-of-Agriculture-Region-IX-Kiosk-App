@@ -10,11 +10,7 @@ const NormalNotif = (props) => {
                     </div>
                     <div>
                         <div className="text-[0.8em] h-[3.9rem] overflow-hidden">
-                            Lorem ipsum dolor, sit amet consectetur 
-                            adipisicing elit. Corrupti et sapiente 
-                            cum ex quae repudiandae, error voluptatibus 
-                            ipsa. Ex earum maxime deserunt cumque 
-                            recusandae dicta eos voluptates accusantium quis incidunt!
+                            {props.txt}
                         </div>
                         <div className="text-[0.7em]"><b>Just Now</b></div>
                     </div>

@@ -11,15 +11,33 @@ import ProfilePic from "../other/profile-pic"
 
 
 const AppointmentModal = (props) => {
-        
+    const isResched = (props.label.includes('Re-Schedule'))
+    const isCancel = (props.label.includes('Cancel'))
+    
+
     const [appoint, setAppointment] = useState({
         user_id: props.id,
         type: 'schedule',
-        appointment_title: '',
         date_appoint: props.date,
         time_start: '',
         reason: ''
     })
+
+
+    useEffect(() => {
+        setAppointment((prev) => ({
+            ...prev,
+            date_resched: '',
+            time_start: '',
+            reason: ''
+        }))
+    }, [props.close])
+    useEffect(() => {
+        if(props.valid) {
+            sendData('/appointment/request', appoint, ()=>{}, (err)=>{console.error(err)})
+        }
+        props.isValid(false)
+    }, [props.valid])
     useEffect(() => {
         const date = new Date(props.date)
         const formattedDate = date.getFullYear() + "-" + 
@@ -31,6 +49,7 @@ const AppointmentModal = (props) => {
         }))
     }, [appoint.date_appoint, props.date])
 
+
     const [search, setSearch] = useState(""),
           [isSearchFocus, focusSearch] = useState(false),
           [searchedStudentParent, setSearchedStudentParent] = useState(null)
@@ -40,7 +59,8 @@ const AppointmentModal = (props) => {
     }
     const handleSubmit = (e) => {
         e.preventDefault()
-        sendData('/appointment/request', appoint, ()=>{}, (err)=>{console.error(err)})
+        props.setValidationLabel('Are you sure you want to schedule an appointment?')
+        props.openValidation(true)
     }
     const getSearchedStudentParent = (s) => {
         const f = props.student_parent_list.filter((e, i) => e.id == s)
@@ -74,7 +94,7 @@ const AppointmentModal = (props) => {
                 <form method="post" onSubmit={handleSubmit}>
                     <div className="grid gap-3">
                         <div className="text-[1.2em] pb-5">
-                            <h1><b>Appointment for {new Date(props.date).toDateString()}</b></h1>
+                            <h1><b>{props.label}</b></h1>
                         </div>
                         {(props.user_type == 'prefect') &&
                         <div className="grid gap-2">
@@ -105,9 +125,23 @@ const AppointmentModal = (props) => {
                             </div>
                         </div>}
                         <div>
+                            {((!isCancel)
+                            ?
+                            <>
+                            {(isResched) &&
                             <div className="w-full">
                                 <FormTextfield 
-                                    label="Time to Appoint" 
+                                    label={`Date to ${isResched ? 'Re-Schedule' : 'Appoint'}`}
+                                    name="date_appoint" 
+                                    type="date"
+                                    val={appoint.date_appoint}
+                                    change={handleChange} 
+                                    req={true}
+                                    color={{ border: 'border-blue-700', bg: 'bg-gray-200' }} />
+                            </div>}
+                            <div className="w-full">
+                                <FormTextfield 
+                                    label={`Time to ${isResched ? 'Re-Schedule' : 'Appoint'}`}
                                     name="time_start" 
                                     type="time"
                                     val={appoint.time_start}
@@ -115,14 +149,19 @@ const AppointmentModal = (props) => {
                                     req={true}
                                     color={{ border: 'border-blue-700', bg: 'bg-gray-200' }} />
                             </div>
-                            <FormTextfield 
-                                label="Reason to Appoint" 
-                                name="reason" 
-                                type="textarea"
-                                val={appoint.reason}
-                                change={handleChange}   
-                                req={true}
-                                color={{ border: 'border-blue-700', bg: 'bg-gray-200' }} />
+                            </>
+                            :
+                            '')}
+                            <div className="w-full">
+                                <FormTextfield 
+                                    label={`Reason to ${((isResched) ? 'Re-Schedule' : (isCancel) ? 'Cancel' : 'Appoint')}`}
+                                    name="reason" 
+                                    type="textarea"
+                                    val={appoint.reason}
+                                    change={handleChange}   
+                                    req={true}
+                                    color={{ border: 'border-blue-700', bg: 'bg-gray-200' }} />
+                            </div>
                         </div>
                         <div className="flex justify-end w-full">
                             <FormButton type='submit' label='Appoint' />

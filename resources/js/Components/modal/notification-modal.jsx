@@ -55,19 +55,26 @@ const NotificationModal = (props) => {
                          <Notif 
                              type={e.notif_type} 
                              obj={e}
-                         />)*/
+                         />)
+                    <Notif type='' />
+                    <Notif type='' />
+                    <Notif type='' />
+                    <Notif type='' />
+                    <Notif type='' />
+                    <Notif type='' />
+                    <Notif type='' />
+                    <Notif type='' />
+                    <Notif type='' />
+                    <Notif type='' />
+                    <Notif type='' />*/
                     }
-                    <Notif type='' />
-                    <Notif type='' />
-                    <Notif type='' />
-                    <Notif type='' />
-                    <Notif type='' />
-                    <Notif type='' />
-                    <Notif type='' />
-                    <Notif type='' />
-                    <Notif type='' />
-                    <Notif type='' />
-                    <Notif type='' />
+                    {(props.list.length != 0) &&
+                        props.list.sort((a, b) => a).map((e, i) => 
+                        <Notif 
+                            type={e.notif_type}
+                            obj={e}
+                        />
+                    )}
                     <div className="py-4 w-full">
                         <button 
                             type="button"
@@ -82,6 +89,7 @@ const NotificationModal = (props) => {
     )
 }
 const Notif = ({ type = null, obj = null }) => {
+    console.log(type)
     switch(type) {
         case 'complaint':
             return null
@@ -94,9 +102,9 @@ const Notif = ({ type = null, obj = null }) => {
         case 'gatepass':
             return null
         case 'call_in':
-            return null
+            return <NormalNotif txt={obj.content} />
         default:
-            return <NormalNotif />
+            return null
     }
 }
 export default NotificationModal

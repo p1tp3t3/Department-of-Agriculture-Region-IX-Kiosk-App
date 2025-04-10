@@ -37,7 +37,7 @@ class AuthenticatedSessionController extends Controller
             return back()->withErrors(['username' => "Account doesn't exist. Please try again"]);
         }
     
-        if (!Auth::attempt([$findUser->username ? 'username' : 'user_id' => $request->username, 'password' => $request->password])) {
+        if (!Auth::attempt([($findUser->username != null) ? 'username' : 'user_id' => $request->username, 'password' => $request->password])) {
             return back()->withErrors(['password' => 'Wrong password. Please try again']);
         }
         return $this->startSession($request, $findUser);

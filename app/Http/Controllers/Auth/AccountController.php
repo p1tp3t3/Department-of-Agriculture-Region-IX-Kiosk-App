@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use App\Models\User;
 
@@ -12,6 +13,17 @@ class AccountController extends Controller
     public function index() {
         $account = new User();
         return Inertia::render('itrc/accounts',  $account->allUserAccount(100));
+    }
+    public function recoverPassword(Request $request) {
+        if($request->validate([
+            'new_password' => 'required',
+            're_enter_password' => 'confirmed'
+        ])) {
+            User::where('user_id', $request->user_id)
+                ->update([
+                    'password' => Hash::make($request->new_password)
+                ]);
+        }
     }
     public function searchAccount($username) {
         $account = new User();

@@ -18,7 +18,8 @@ class AppointmentController extends Controller
         $isPrefect = (auth()->user()->user_type == 'prefect') ? 'prefect' : 'other';
         $props = [
             'user' => auth()->user(),
-            'appointment_list' => self::getAppointment($request)
+            'appointment_list' => self::getAppointment($request),
+            'user_upcoming_appointment' => ($isPrefect != 'prefect') ? self::getUpcomingAppointmentList(auth()->user()->id) : null
         ];
         if(auth()->user()->user_type == 'prefect') {
             $props = array_merge($props, [
@@ -29,28 +30,34 @@ class AppointmentController extends Controller
         return Inertia::render("$isPrefect/appointment",  $props);
     }
     public function storeRequest(Request $request) {
-        $newAppointmentReq = new \App\Models\AppointmentRequest();
-
         $timestamp = Carbon::createFromFormat('Y-m-d H:i:s', "{$request->date_appoint} {$request->time_start}:00")
                            ->timestamp;
         $datetime = Carbon::createFromTimestamp($timestamp)
                           ->toDateTimeString();
+        if(auth()->user()->user_type != 'prefect') {
+            
+            $senderDetails = [
+                'user_id' => $request->user_id,
+                'request_type' => $request->type,
+                'date_time_appoint' => $datetime,
+                'description' => $request->reason
+            ];
 
-        $senderDetails = [
-            'user_id' => $request->user_id,
-            'request_type' => $request->type,
-            'date_time_appoint' => $datetime,
-            'description' => $request->reason
-        ];
+            \App\Models\AppointmentRequest::create($senderDetails);
+            
+            $req = self::getReqList();
 
-        \App\Models\AppointmentRequest::create($senderDetails);
-        
-        $req = self::getReqList();
-
-        $prefect = User::where('user_type', 'prefect')
-                       ->where('activate', true)
-                       ->first();
-        broadcast(new AppointmentRequest($req, $prefect->id));
+            $prefect = User::where('user_type', 'prefect')
+                           ->where('activate', true)
+                           ->first();
+            broadcast(new AppointmentRequest($req, $prefect->id));
+        }else {
+            Appointment::create([
+                'user_id' => $request->user_id,
+                'date_time_appoint' => $request->date_time_appoint,
+                'description' => $request->reason
+            ]);
+        }
     }
     public function confirmAppointmentRequest($type, $reqId, Request $request) {
         $appointmentReq = new \App\Models\AppointmentRequest();
@@ -96,9 +103,6 @@ class AppointmentController extends Controller
             'appointment_list' => self::getAppointment($request)->toArray()
         ]);
     }
-    public function directAppointment() {
-        
-    }
     public function cancelAppointmentRequest($reqId) {
         $appointmentReq = new \App\Models\AppointmentRequest();
         $appointmentReq->where('id', $reqId)
@@ -116,6 +120,15 @@ class AppointmentController extends Controller
         }else {
             return $appointmentReq->where('id', $reqId)->first();
         }
+    }
+    public function getUpcomingAppointmentList($id) {
+        return User::with(['appointment' => function($q) {
+                       $q->whereRaw('date_time_appoint BETWEEN NOW() AND date_time_appoint')
+                         ->latest('created_at')
+                         ->get();
+                   }])
+                   ->where('id', $id)
+                   ->get();
     }
     public function getAppointment(Request $request) {
         $mY = $request->has('month_year');

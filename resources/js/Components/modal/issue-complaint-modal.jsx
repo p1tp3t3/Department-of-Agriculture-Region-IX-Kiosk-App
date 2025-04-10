@@ -2,7 +2,7 @@ import UpModal from "./up-modal"
 import FormTextfield from "../other/form-input"
 import FormButton from "../other/button"
 import './style.css'
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, useContext } from "react"
 import ProfilePic from "../other/profile-pic"
 import { sendData } from "../other/function"
 import SearchUserBar from "../other/search-user-bar"
@@ -10,9 +10,13 @@ import CheckBoxButton from "../other/checkbox"
 
 const IssueComplaintModal = (props) => {
     
+
     const [search, setSearch] = useState(""),
+          [searchComplainant, setSearchComplainant] = useState(""),
           [isSearchFocus, focusSearch] = useState(false),
-          [searchedStudent, setSearchedStudent] = useState(null)
+          [searchedComplainant, setSearchedComplainant] = useState(null),
+          [searchedStudent, setSearchedStudent] = useState(null),
+          [chck, isChck] = useState(false)
     
     useEffect(() => {
         if(searchedStudent != null) {
@@ -41,6 +45,10 @@ const IssueComplaintModal = (props) => {
         const val = e.target.value;
         setSearch(val);
     };
+    const handleSearchComplainant = (e) => {
+        const val = e.target.value;
+        setSearchComplainant(val);
+    }
     
     const handleSubmit = (e) => {
         e.preventDefault()
@@ -134,6 +142,11 @@ const IssueComplaintModal = (props) => {
                 break
         }
     } 
+    const getSearchedComplainant = (s) => {
+        const f = props.student_list.filter((e, i) => e.id == s)
+        setSearchedComplainant(f)
+        setSearchComplainant('')
+    }
     const getSearchedStudent = (s) => {
         const f = props.student_list.filter((e, i) => e.id == s)
         setSearchedStudent(f)
@@ -189,7 +202,43 @@ const IssueComplaintModal = (props) => {
                 <div className="py-3 w-full">
                     <form onSubmit={handleSubmit} method="post">
                         <div className="grid gap-3">
+                            {(props.user.user_type == 'prefect') &&
+                            <div className="flex items-center gap-2">
+                                <input type="checkbox" name="" id="direct-complaint" onClick={(e) => isChck(e.target.checked)} />
+                                <label htmlFor="direct-complaint">Direct Complaint</label>
+                            </div>}
                             <div className="grid gap-4">
+                                {(!chck && props.user.user_type == 'prefect') &&
+                                <div className="grid gap-2">
+                                    <div className="w-full relative z-20">
+                                        <SearchUserBar
+                                            setSearch={setSearchComplainant}
+                                            name="search_complainant"
+                                            search={searchComplainant}
+                                            isFocus={isSearchFocus}
+                                            plc="Search User as the Complainant"
+                                            focus={focusSearch}
+                                            handleSearch={handleSearchComplainant}
+                                            lim={5}
+                                            list={props.all_users}
+                                            def='User Not Found'
+                                            withLink={false}
+                                            click={getSearchedComplainant}
+                                        />
+                                    </div>
+                                    <div className="grid gap-1">
+                                        {(searchedComplainant) &&
+                                        <>
+                                        <div className="text-[0.8em]">Complainant:</div>
+                                        <SubjectedStudent 
+                                            src={`../user-assets/${searchedComplainant[0].username}/profile-${searchedComplainant[0].username}.jpg`}
+                                            name={[searchedComplainant[0].first_name, searchedComplainant[0].last_name]}
+                                            student={searchedComplainant[0].student}
+                                            unselect={setSearchedComplainant}
+                                        />
+                                        </>}
+                                    </div>
+                                </div>}
                                 <div className="grid gap-2">
                                     <div className="w-full relative z-10">
                                         <SearchUserBar
@@ -220,7 +269,8 @@ const IssueComplaintModal = (props) => {
                                         </>}
                                     </div>
                                 </div>
-                                <div>
+                                {/**
+                                 * <div>
                                     <div>
                                         <div>Student Possible Offenses</div>
                                         <div >
@@ -234,6 +284,7 @@ const IssueComplaintModal = (props) => {
                                         </div>
                                     </div>
                                 </div>
+                                 */}
                                 <div>
                                     <FormTextfield 
                                         label="Complaint Description" 

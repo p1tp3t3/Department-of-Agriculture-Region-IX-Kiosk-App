@@ -33,7 +33,7 @@ const CallInModal = (props) => {
     const handleSubmit = (e) => {
         e.preventDefault()
         sendData(
-            `/notify/call-in`,
+            `/prefect/call-in`,
             data,
             ()=>{},
             ()=>{},

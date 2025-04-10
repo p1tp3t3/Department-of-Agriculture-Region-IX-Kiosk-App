@@ -5,24 +5,87 @@ import AppointmentScheduleList from "@/Components/list/upcoming-sched-list"
 import AppointmentHistoryModal from "@/Components/modal/appointment-history-modal"
 import ScheduledUserModal from "@/Components/modal/view-scheduled-user-modal"
 import { useState } from "react"
+import { readableDate } from "@/Components/other/function"
+import ValidationModal from "@/Components/modal/validation/validate-modal"
+import Reload from "@/Components/other/reload"
 
 
 const Appointment = (props) => {
     const [appoint, openAppoint] = useState(false),
+          [formLabel, setFormLabel] = useState(''),
+
+          [validation, openValidation] = useState(false),
+          [valid, isValid] = useState(false),
+
+          [validationLabel, setValidationLabel] = useState(''),
+
           [history, openHistory] = useState(false),
           [scheduledUser, openScheduledUser] = useState(false),
 
           [appointment, setAppointmentList] = useState(props.appointment_list),
           
 
-          [date, setDate] = useState('')
+          [d, setDate] = useState('')
 
     const openAppointmentModal = (date) => {
         openAppoint(true)
         setDate(date)
+        setFormLabel(`Schedule for ${new Date(date).toDateString()} Appointment`)
     }
+    const setAppointmentChange = (type, i, obj = null) => {
+        const fixedDateString = obj.date_time_appoint.replace(' ', 'T');
+
+        switch(type) {
+            case 'view':
+                alert('view ' + i)
+                break
+            case 'resched':
+                openAppoint(true)
+                setDate(new Date(fixedDateString))
+                setFormLabel(`Re-Schedule your ${new Date(fixedDateString).toDateString()} Appointment`)
+
+                break
+            case 'cancel':
+                openAppoint(true)
+                setDate(new Date(fixedDateString))
+                setFormLabel(`Cancel your ${new Date(fixedDateString).toDateString()} Appointment`)
+                break
+        }
+    }
+    const validationEvents = {
+        schedule: [
+            { 'Schedule': () => {
+                isValid(true)
+                openValidation(false)
+            } },
+            { 'Cancel': () => openValidation(false) }
+        ],
+        reschedule: [
+            { 'Reschedule': () => {
+                isValid(true)
+                openValidation(false)
+            } },
+            { 'Cancel': () => openValidation(false) }
+        ],
+        cancel: [
+            { 'Proceed': () => {
+                isValid(true)
+                openValidation(false)
+            } },
+            { 'No': () => openValidation(false) }
+        ]
+    }
+
     return (
         <>
+        <ValidationModal 
+            close={validation} 
+            closeModal={openValidation} 
+            pd={['px-5', 'py-3']}
+            isEnableOuterClose={false} 
+            label={validationLabel}
+            btn={validationEvents.cancel}
+        />
         <ScheduledUserModal 
             close={scheduledUser} 
             closeModal={openScheduledUser} 
@@ -37,12 +100,17 @@ const Appointment = (props) => {
         />
         <AppointmentModal 
             close={appoint} 
+            label={formLabel}
             closeModal={openAppoint} 
             pd={['px-5', 'py-7']}
             isEnableOuterClose={true} 
-            date={date}
+            date={d}
             id={props.user.user_id}
             user_type={props.user.user_type}
+            openValidation={openValidation}
+            valid={valid}
+            setValidationLabel={setValidationLabel}
+            isValid={isValid}
         />
         <AuthLayout user={props.user}>
             <div className="w-full py-10 grid gap-10 relative">
@@ -68,7 +136,11 @@ const Appointment = (props) => {
                         />
                     </div>
                     <div className="w-[18rem] flex-shrink-0">
-                        <AppointmentScheduleList showAction={true} />
+                        <AppointmentScheduleList 
+                            list={props.user_upcoming_appointment[0].appointment}
+                            showAction={true} 
+                            events={setAppointmentChange}
+                        />
                     </div>
                 </div>
             </div>

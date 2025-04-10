@@ -20,8 +20,8 @@ class ComplaintController extends Controller
         $complaints = self::isPrefect() 
                     ? self::allComplaints() 
                     : Complaint::where('complainant_id', auth()->user()->user_id)
-                               ->latest('created_at')
-                               ->get();
+                            ->latest('created_at')
+                            ->get();
         $props = [
             'user' => auth()->user(),
             'program' => Program::latest('id')
@@ -40,7 +40,9 @@ class ComplaintController extends Controller
                 'reported_complaint_list' => Complaint::with('user')
                                              ->where('confirmed', NULL)
                                              ->latest('created_at')
-                                             ->get()
+                                             ->get(),
+                'all_users' => User::where('user_id', '!=', auth()->user()->user_id)
+                                   ->get()
             ]);
         }
 
@@ -81,7 +83,8 @@ class ComplaintController extends Controller
                 self::insertEvidence(
                     "$complaintInfo/evidence", 
                     $lastIndex, 
-                    $t, $f, 
+                    $t, 
+                    $f, 
                     "$i-$fN");
                 $i++;
             }
@@ -174,16 +177,16 @@ class ComplaintController extends Controller
     }
     private function getSentComplaints() {
         return Complaint::with('user')
-               ->where('confirmed', NULL)
-               ->latest('created_at')
-               ->get()
-               ->toArray();
+                        ->where('confirmed', NULL)
+                        ->latest('created_at')
+                        ->get()
+                        ->toArray();
     }
     private function getComplainantComplaint($id) {
         return Complaint::with('user')
-               ->where('complainant_id', $id)
-               ->latest('created_at')
-               ->get()
-               ->toArray();
+                        ->where('complainant_id', $id)
+                        ->latest('created_at')
+                        ->get()
+                        ->toArray();
     }
 }

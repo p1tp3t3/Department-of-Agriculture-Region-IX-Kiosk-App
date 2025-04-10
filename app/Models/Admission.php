@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Admission extends Model
 {
     public $table = 'admission',
-           $fillable = ['confirmed'],
+           $fillable = ['student_id', 'confirmed'],
            $timestamps = false;
 
     public function user() {

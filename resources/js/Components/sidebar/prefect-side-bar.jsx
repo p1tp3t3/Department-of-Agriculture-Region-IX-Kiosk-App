@@ -35,7 +35,7 @@ const PrefectSideBar = (props) => {
                         </Link>
                         <Link href="/prefect/analytics">
                             <li className={listStyle}>
-                                <i className="fa-solid fa-bar-chart"></i><div>Analytics</div>
+                                <i className="fa-solid fa-bar-chart"></i><div>Analysis</div>
                             </li>
                         </Link>
                         <li
@@ -45,7 +45,7 @@ const PrefectSideBar = (props) => {
                             <div className="flex gap-3 items-center">
                                 <i className="fa-solid fa-triangle-exclamation"></i> Incident Management
                             </div>
-                            <i className={`transition-all fa-solid fa-arrow-right ${option ? 'rotate-90' : 'rotate-0'}`}></i>
+                            <i className={`transition-all fa-solid fa-chevron-right ${option ? 'rotate-90' : 'rotate-0'}`}></i>
                         </li>
                         <li
                             className={`text-[0.8em] overflow-hidden transition-[0.5s] ${

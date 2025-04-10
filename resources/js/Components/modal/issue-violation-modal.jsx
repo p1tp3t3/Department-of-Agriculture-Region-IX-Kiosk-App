@@ -56,7 +56,8 @@ const IssueViolationModal = (props) => {
                 <div className="py-3 w-full">
                     <form onSubmit={handleSubmit} method="post">
                         <div className="grid gap-3">
-                            <div>
+                            {/**
+                             * <div>
                                 <div>
                                     <h1>Possible Offenses Commited by Boybolots</h1>
                                 </div>
@@ -66,6 +67,7 @@ const IssueViolationModal = (props) => {
                                     </div>
                                 </div>
                             </div>
+                            */}
                             <div>
                                 <div>
                                     <h1>Select Offenses</h1>
@@ -89,13 +91,15 @@ const IssueViolationModal = (props) => {
                                     </div>
                                 </div>
                             </div>
-                            <div>
+                            {/**
+                             * <div>
                                 <div className="overflow-hidden overflow-y-auto h-[8rem]">
                                     <div className="flex flex-wrap gap-1">
                                         {renderOffense(22)}
                                     </div>
                                 </div>
                             </div>
+                             */}
                             <div>
                                 <FormTextfield
                                     type="textarea"
