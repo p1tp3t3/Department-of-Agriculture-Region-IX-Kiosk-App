@@ -1,0 +1,219 @@
+import { Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+
+const InputList = ({
+  values = [],
+  placeholder = ["Enter value", "Enter value"],
+  name,
+  onValuesChange,
+  enableResetter = false,
+  addBtnLabel = "Add Item",
+  mode = "single", // "single" | "double"
+  required = true
+}) => {
+  const isDouble = mode === "double";
+
+  const emptyValue = isDouble ? { first: "", second: "" } : "";
+
+  const [inputs, setInputs] = useState([emptyValue]);
+
+  /* Initialize from props */
+  useEffect(() => {
+    if (Array.isArray(values) && values.length) {
+      setInputs(
+        values.map(v =>
+          isDouble
+            ? { first: v?.first ?? "", second: v?.second ?? "" }
+            : v ?? ""
+        )
+      );
+    } else {
+      setInputs([emptyValue]);
+    }
+  }, [values, mode]);
+
+  /* Change handler */
+  const handleChange = (index, key, value) => {
+    setInputs(prev => {
+      const updated = [...prev];
+
+      if (isDouble) {
+        updated[index] = { ...updated[index], [key]: value };
+      } else {
+        updated[index] = value;
+      }
+
+      onValuesChange?.(updated);
+      return updated;
+    });
+  };
+
+  const addInput = () => {
+    setInputs(prev => [...prev, emptyValue]);
+  };
+
+  const removeInput = (index) => {
+    setInputs(prev => {
+      if (prev.length === 1) return prev;
+      const updated = prev.filter((_, i) => i !== index);
+      onValuesChange?.(updated);
+      return updated;
+    });
+  };
+
+  const resetInput = () => {
+    setInputs(
+      Array.isArray(values) && values.length
+        ? values
+        : [emptyValue]
+    );
+  };
+
+  const fieldNumber = (index, val) => {
+    switch(mode) {
+      case 'double':
+        return (
+          <div className="grid w-full gap-1">
+            <input
+              type="text"
+              required={required}
+              value={val.first}
+              name={`${name}[${index}][first]`}
+              placeholder={`${placeholder[0]}`}
+              onChange={(e) =>
+                handleChange(index, "first", e.target.value)
+              }
+              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+            />
+
+            <input
+              type="text"
+              required={required}
+              value={val.second}
+              name={`${name}[${index}][second]`}
+              placeholder={`${placeholder[1]}`}
+              onChange={(e) =>
+                handleChange(index, "second", e.target.value)
+              }
+              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+            />
+          </div>
+        )
+      case 'triple':
+        return (
+          <div className="grid w-full gap-1">
+            <input
+              type="text"
+              required={required}
+              value={val.first}
+              name={`${name}[${index}][first]`}
+              placeholder={`${placeholder[0]}`}
+              onChange={(e) =>
+                handleChange(index, "first", e.target.value)
+              }
+              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+            />
+            <input
+              type="text"
+              required={required}
+              value={val.second}
+              name={`${name}[${index}][second]`}
+              placeholder={`${placeholder[1]}`}
+              onChange={(e) =>
+                handleChange(index, "second", e.target.value)
+              }
+              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+            />
+            <input
+              type="text"
+              required={required}
+              value={val.third}
+              name={`${name}[${index}][third]`}
+              placeholder={`${placeholder[2]}`}
+              onChange={(e) =>
+                handleChange(index, "third", e.target.value)
+              }
+              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+            />
+          </div>
+        )
+      default:
+        return (
+          <input
+              type="text"
+              required={required}
+              value={val}
+              name={`${name}[${index}]`}
+              placeholder={`${placeholder[0]} ${index + 1}`}
+              onChange={(e) =>
+                handleChange(index, null, e.target.value)
+              }
+              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+            />
+        )
+    }
+  }
+
+  return (
+    <div className="grid gap-3 w-full">
+      {/* Buttons */}
+      <div className="grid gap-2">
+        {/* Add Row */}
+        <button
+          type="button"
+          onClick={addInput}
+          className="
+            inline-flex items-center gap-2
+            text-sm font-medium
+            text-green-600
+            hover:text-green-700
+            transition
+          "
+        >
+          <Plus className="w-4 h-4" /> {addBtnLabel}
+        </button>
+
+        {enableResetter && (
+          <button
+            type="button"
+            onClick={resetInput}
+            className="
+            inline-flex items-center gap-2
+            text-sm font-medium
+            text-green-600
+            hover:text-green-700
+            transition
+          "
+          >
+            Reset Original Items
+          </button>
+        )}
+      </div>
+
+      {/* Inputs */}
+      <div
+        className={`grid gap-3 w-full overflow-y-auto ${
+          (inputs.length > 3 ? (mode == 'double' ? "h-[20rem]" : (mode == 'triple' ? 'h-[26rem]' : "h-[14rem]")) : "")
+        }`}
+      >
+        {inputs.map((val, index) => (
+          <div key={index} className="flex gap-2 w-full border-b pb-4">
+            {fieldNumber(index, val)}
+            <div>
+              <button
+                type="button"
+                onClick={() => removeInput(index)}
+                disabled={inputs.length === 1}
+                className="px-3 py-2 text-white bg-red-500 rounded hover:bg-red-600 disabled:opacity-40"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default InputList;

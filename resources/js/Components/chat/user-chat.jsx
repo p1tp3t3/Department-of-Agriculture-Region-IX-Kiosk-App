@@ -1,3 +1,0 @@
-const UserChat = (props) => {
-    
-}

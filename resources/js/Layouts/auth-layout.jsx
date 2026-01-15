@@ -1,54 +1,21 @@
-import ITRCSideBar from "@/Components/sidebar/itrc-side-bar";
-import StudentSideBar from "@/Components/sidebar/student-side-bar";
-import PrefectSideBar from "@/Components/sidebar/prefect-side-bar";
-import FacultySideBar from "@/Components/sidebar/faculty-side-bar";
-import NonTeachingStaffSideBar from "@/Components/sidebar/non-teaching-staff-side-bar";
-import ParentSideBar from "@/Components/sidebar/parent-side-bar";
-import AuthHeader from "@/Components/other/header";
-import { AuthProvider } from "@/context-provider/auth-provider";
+import AdminSideBar from "@/Components/navigation/admin-side-bar"
+import ConfirmProvider from "@/context-provider/confirmation-context"
+import { ToastProvider } from "@/context-provider/output-toast-context"
 
-
-const AuthLayout = ({ children, user }) => {
-
-    const path = window.location.pathname
-
-
+const AuthLayout = ({ children }) => {
     return (
-        <AuthProvider usr={user} >
-            <div className="w-full flex bg-gray-100">
-                <SideBar 
-                    s={user.user_type} 
-                    addPicRoute={(path.includes('register')) ? '../' : ''} 
-                />
-                <div className="w-full">
-                    <AuthHeader 
-                        user={user} 
-                        addPicRoute={(path.includes('register')) ? '../' : ''} 
-                    />
-                    <div className="w-[95%]" style={{margin: '0 auto'}}>
-                        {children}
+        <ToastProvider>
+            <ConfirmProvider>
+                <div className="w-full flex bg-gray-100">
+                    <AdminSideBar />
+                    <div className="w-full">
+                        <div className="w-full p-5" style={{margin: '0 auto'}}>
+                            {children}
+                        </div>
                     </div>
                 </div>
-            </div>
-        </AuthProvider>
+            </ConfirmProvider>
+        </ToastProvider>
     )   
-}
-const SideBar = ({ s, addPicRoute }) => {
-    switch(s) {
-        case 'itrc':
-            return <ITRCSideBar addPicRoute={addPicRoute} />
-        case 'prefect':
-            return <PrefectSideBar addPicRoute={addPicRoute} />
-        case 'student': 
-            return <StudentSideBar addPicRoute={addPicRoute} />
-        case 'faculty':
-            return <FacultySideBar addPicRoute={addPicRoute} />
-        case 'program_head':
-            return <ProgramHeadSideBar addPicRoute={addPicRoute} />
-        case 'staff':
-            return <NonTeachingStaffSideBar addPicRoute={addPicRoute} />
-        case 'parent':
-            return <ParentSideBar addPicRoute={addPicRoute}  />
-    }   
 }
 export default AuthLayout

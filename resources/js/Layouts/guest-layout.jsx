@@ -1,13 +1,11 @@
-import background from '../images/bg.jpg'
+import ClientSideBar from "@/Components/navigation/client-side-bar"
 
-const GuestLayout = (props) => {
+const GuestLayout = ({ children }) => {
     return (
-        <div className="w-[100%] h-[100vh] relative flex justify-center items-center">
-            <div className="absolute w-[100%] h-[100%] z-[-1]">
-                <div className="absolute w-full h-full bg-[#000000a6]"></div>
-                <img src={background} className={`w-full h-full object-cover`} />
+        <div className="w-[100%] flex">
+            <div className="w-full">
+                {children}
             </div>
-            {props.children}
         </div>
     )
 }
