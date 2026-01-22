@@ -1,4 +1,4 @@
-import ModalUp from "../effect/modal-up"
+import ModalUp from "../../effect/modal-up"
 
 const AddAnnouncementModal = (props) => {
     return (

@@ -13,7 +13,7 @@ import ListContext from "@/context-provider/list-context";
 import { useToast } from "@/context-provider/output-toast-context";
 import { useConfirm } from "@/context-provider/confirmation-context";
 import { Link } from "@inertiajs/react";
-import TextField from "../input/textfield";
+import TextField from "../../input/textfield";
 
 const listVariants = {
   hidden: { opacity: 0 },

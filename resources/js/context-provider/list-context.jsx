@@ -2,9 +2,9 @@ import { createContext } from "react";
 
 const ListContext = createContext()
 
-export function ListProvider({ children, editInfo, setter }) {
+export function ListProvider({ children, editInfo, setter, viewInfo }) {
     return (
-        <ListContext.Provider value={{ setter, editInfo }}>
+        <ListContext.Provider value={{ setter, editInfo, viewInfo }}>
             {children}
         </ListContext.Provider>
     )

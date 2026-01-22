@@ -1,16 +1,16 @@
 import NormalBtn from "@/Components/button/normal-btn";
 import TabBtn from "@/Components/button/tab-btn";
 import SearchBar from "@/Components/input/search-bar";
-import DepartmentList from "@/Components/list/department-list";
-import AddBuildingModal from "@/Components/modal/submit/add-building-modal";
-import AddFacilityModal from "@/Components/modal/submit/add-facility-modal";
+import DepartmentList from "@/Components/list/admin/department-list";
+import AddBuildingModal from "@/Components/modal/submit/add/add-building-modal";
+import AddFacilityModal from "@/Components/modal/submit/add/add-facility-modal";
 import { ListProvider } from "@/context-provider/list-context";
 import AuthLayout from "@/Layouts/auth-layout";
 import { List, Plus, Building2, LayoutGrid } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 
 
-const FloorDirectory = (props) => {
+const AdminFloorDirectory = (props) => {
   const [activeTab, setActiveTab] = useState("");
   const [facility_list, setFacilityList] = useState(props.facility)
   const [addFacilityModal, setAddFacilityModal] = useState(false);
@@ -82,4 +82,4 @@ const FloorDirectory = (props) => {
   );
 };
 
-export default FloorDirectory;
+export default AdminFloorDirectory;

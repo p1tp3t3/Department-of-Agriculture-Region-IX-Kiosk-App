@@ -1,18 +1,17 @@
 import ModalUp from "../effect/modal-up"
 
-const AddNewsModal = (props) => {
+const ViewClientFloorModal = (props) => {
     return (
         <ModalUp
             open={props.open}
             onClose={props.onClose}
-            title='Add New Announcement'
-            modaClassName="w-[40rem]"
+            modaClassName="w-[50rem]"
         >
             <div>
-                add news modal
+                view floor modal
             </div>
         </ModalUp>
     )
 }
 
-export default AddNewsModal
+export default ViewClientFloorModal

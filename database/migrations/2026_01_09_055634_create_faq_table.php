@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('faq', function (Blueprint $table) {
             $table->id();
+            $table->enum('category', ['general', 'building', 'facilities', 'internal service', 'external service', 'events']);
             $table->text('question');
             $table->text('answer');
             $table->timestamps();

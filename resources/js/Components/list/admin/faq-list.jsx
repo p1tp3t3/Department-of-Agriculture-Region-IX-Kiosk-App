@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Pencil, Trash2 } from "lucide-react";
-import QRCode from "../other/qr-code";
+import QRCode from "../../other/qr-code";
 
 const FAQList = ({ list = [] }) => {
   return (

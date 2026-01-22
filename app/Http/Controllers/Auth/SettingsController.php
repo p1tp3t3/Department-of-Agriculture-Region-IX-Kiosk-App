@@ -58,10 +58,11 @@ class SettingsController extends Controller
 
     public function update_about(Request $request) { }
 
-    public function update_vision(Request $request) { }
+    public function update_basic_info(Request $request) { }
 
-    public function update_mission(Request $request) { }
+    public function update_contact(Request $request) { }
 
+    public function update_organizational_chart(Request $request, $type) { }
     
     public function update_admin_password(Request $request) { }
 

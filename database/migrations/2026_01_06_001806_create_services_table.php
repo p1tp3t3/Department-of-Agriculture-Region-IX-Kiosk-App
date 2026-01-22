@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->enum('type', ['internal', 'external']);
-            $table->text('picture');
             $table->text('description');
+            $table->text('pdf_file');
             $table->timestamps();
         });
     }

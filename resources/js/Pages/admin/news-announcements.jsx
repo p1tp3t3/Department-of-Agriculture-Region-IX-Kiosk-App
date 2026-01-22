@@ -4,13 +4,13 @@ import { AnimatePresence, motion } from "framer-motion"
 import SearchBar from "@/Components/input/search-bar"
 import NormalBtn from "@/Components/button/normal-btn"
 import { Plus } from "lucide-react"
-import NewsList from "@/Components/list/news-list"
-import AnnouncementList from "@/Components/list/announcement-list"
-import AddAnnouncementModal from "@/Components/modal/submit/add-announcement-modal"
-import AddNewsModal from "@/Components/modal/submit/add-news-modal"
+import NewsList from "@/Components/list/admin/news-list"
+import AnnouncementList from "@/Components/list/admin/announcement-list"
+import AddAnnouncementModal from "@/Components/modal/submit/add/add-announcement-modal"
+import AddNewsModal from "@/Components/modal/submit/add/add-news-modal"
 
 
-const NewsAnnouncements = (props) => {
+const AdminNewsAnnouncements = (props) => {
     const [tab, setTab] = useState('news'),
           
           [addNewsModal, openAddNewsModal] = useState(false),
@@ -128,4 +128,4 @@ const Announcements = ({ openAddModal }) => {
     )
 }
 
-export default NewsAnnouncements
+export default AdminNewsAnnouncements

@@ -1,5 +1,5 @@
 import TextField from "@/Components/input/textfield"
-import ModalUp from "../effect/modal-up"
+import ModalUp from "../../effect/modal-up"
 import DropDownField from "@/Components/input/dropdown"
 import LoaderBtn from "@/Components/button/loader-btn"
 import TextArea from "@/Components/input/textarea"

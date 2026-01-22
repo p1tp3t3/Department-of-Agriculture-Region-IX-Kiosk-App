@@ -1,21 +1,21 @@
 import NormalBtn from "@/Components/button/normal-btn"
 import SearchBar from "@/Components/input/search-bar"
-import ServiceList from "@/Components/list/service-list"
-import AddServiceModal from "@/Components/modal/submit/add-service-modal"
+import ServiceList from "@/Components/list/admin/service-list"
+import AddServiceModal from "@/Components/modal/submit/add/add-service-modal"
 import AuthLayout from "@/Layouts/auth-layout"
 import { Plus } from "lucide-react"
 import { useState } from "react"
 
-const Service = (props) => {
+const AdminService = (props) => {
 
     const [addServiceModal, openAddServiceModal] = useState(false)
     return (
         <>
-        <AddServiceModal
-            open={addServiceModal}
-            onClose={() => openAddServiceModal(!addServiceModal)}
-        />
         <AuthLayout>
+            <AddServiceModal
+                open={addServiceModal}
+                onClose={() => openAddServiceModal(!addServiceModal)}
+            />
             <div className="grid gap-6">
                 <div>
                     <h1 className="text-2xl font-semibold">Manage Services</h1>
@@ -43,4 +43,4 @@ const Service = (props) => {
     )
 }
 
-export default Service
+export default AdminService

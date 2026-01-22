@@ -13,6 +13,6 @@ class Floor extends Model
         return $this->belongsTo(Building::class, 'building_id', 'id');
     }
     public function facility() {
-        return $this->hasMany(Facility::class, 'facility_id', 'id');
+        return $this->hasMany(Facility::class, 'floor_id', 'id');
     }
 }

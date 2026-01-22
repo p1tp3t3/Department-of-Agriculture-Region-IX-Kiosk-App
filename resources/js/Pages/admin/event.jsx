@@ -1,11 +1,11 @@
 import NormalBtn from "@/Components/button/normal-btn"
 import SearchBar from "@/Components/input/search-bar"
-import EventList from "@/Components/list/event-list"
+import EventList from "@/Components/list/admin/event-list"
 import EventsCalendar from "@/Components/other/event-calendar"
 import AuthLayout from "@/Layouts/auth-layout"
 import { Plus } from "lucide-react"
 
-const Event = (props) => {
+const AdminEvent = (props) => {
     return (
         <AuthLayout>
             <div className="grid gap-6">
@@ -33,4 +33,4 @@ const Event = (props) => {
     )
 }
 
-export default Event
+export default AdminEvent

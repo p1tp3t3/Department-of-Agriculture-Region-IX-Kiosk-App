@@ -1,13 +1,13 @@
 import NormalBtn from "@/Components/button/normal-btn"
 import SearchBar from "@/Components/input/search-bar"
-import FAQList from "@/Components/list/faq-list"
-import AddFAQModal from "@/Components/modal/submit/add-faq-modal"
+import FAQList from "@/Components/list/admin/faq-list"
+import AddFAQModal from "@/Components/modal/submit/add/add-faq-modal"
 import AuthLayout from "@/Layouts/auth-layout"
 import { Plus } from "lucide-react"
 import { useState } from "react"
 
 
-const FAQ = (props) => {
+const AdminFAQ = (props) => {
 
     const [addFAQModal, openAddFAQModal] = useState(false)
 
@@ -44,4 +44,4 @@ const FAQ = (props) => {
     )
 }
 
-export default FAQ
+export default AdminFAQ

@@ -3,8 +3,8 @@ import NormalBtn from "@/Components/button/normal-btn"
 import SearchBar from "@/Components/input/search-bar"
 import { Plus } from "lucide-react"
 import { useState } from "react"
-import AddBuildingModal from "@/Components/modal/submit/add-building-modal"
-import BuildingList from "@/Components/list/building-list"
+import AddBuildingModal from "@/Components/modal/submit/add/add-building-modal"
+import BuildingList from "@/Components/list/admin/building-list"
 import { ListProvider } from "@/context-provider/list-context"
 
 const Building = (props) => {

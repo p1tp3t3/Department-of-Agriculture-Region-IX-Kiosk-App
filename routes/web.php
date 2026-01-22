@@ -2,7 +2,6 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\BuildingController;
 use App\Http\Controllers\Auth\DashboardController;
-use App\Http\Controllers\Auth\DepartmentController;
 use App\Http\Controllers\Auth\EmployeeController;
 use App\Http\Controllers\Auth\EventController;
 use App\Http\Controllers\Auth\FaqController;
@@ -15,7 +14,25 @@ use Illuminate\Support\Facades\Route;
 
 
 Route::controller(ClientController::class)->group(function() {
-    Route::get('/', 'index');
+    $routes = [
+        [ 'route' => '/' , 'func' => 'index' ],
+        [ 'route' => '/home' , 'func' => 'index' ],
+        [ 'route' => '/services/{type}' , 'func' => 'service_index' ],
+        [ 'route' => '/overview' , 'func' => 'basic_info_index' ],
+        [ 'route' => '/overview/basic-info' , 'func' => 'basic_info_index' ],
+        [ 'route' => '/overview/building' , 'func' => 'building_index' ],
+        [ 'route' => '/overview/building/{b_id}/floor-directory' , 'func' => 'floor_directory_index' ],
+        [ 'route' => '/overview/building/{b_id}/facility/{f_id}' , 'func' => 'facility_index' ],
+        [ 'route' => '/overview/external-service' , 'func' => 'external_service_index' ],
+        [ 'route' => '/overview/organizational-chart' , 'func' => 'organizational_chart_index' ],
+        [ 'route' => '/overview/employees' , 'func' => 'employees_index' ],
+        [ 'route' => '/overview/news-and-announcements' , 'func' => 'news_announcement_index' ],
+        [ 'route' => '/overview/event' , 'func' => 'event_index' ],
+        [ 'route' => '/overview/faq' , 'func' => 'faq_index' ],
+        [ 'route' => '/overview/contact' , 'func' => 'contact_index' ],
+    ];
+
+    foreach($routes as $r) Route::get($r['route'], $r['func']);
 });
 Route::middleware('guest')->get('/login', [AuthenticatedSessionController::class, 'index'])->name('login');
 

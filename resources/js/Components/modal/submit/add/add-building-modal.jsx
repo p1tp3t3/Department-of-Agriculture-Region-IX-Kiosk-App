@@ -1,5 +1,5 @@
 import TextField from "@/Components/input/textfield"
-import ModalUp from "../effect/modal-up"
+import ModalUp from "../../effect/modal-up"
 import InputList from "@/Components/input/input-list"
 import { useState } from "react"
 import LoaderBtn from "@/Components/button/loader-btn"

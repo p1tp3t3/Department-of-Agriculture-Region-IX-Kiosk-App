@@ -1,5 +1,5 @@
 import ImageCrop from "@/Components/input/image-crop"
-import ModalUp from "../effect/modal-up"
+import ModalUp from "../../effect/modal-up"
 import LoaderBtn from "@/Components/button/loader-btn"
 import { useEffect, useState } from "react"
 import TextField from "@/Components/input/textfield"

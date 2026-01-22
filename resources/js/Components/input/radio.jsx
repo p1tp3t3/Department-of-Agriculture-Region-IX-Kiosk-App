@@ -39,6 +39,7 @@ const RadioButton = ({
                             : "bg-white focus:ring-green-500 focus:border-green-500 text-green-500 border border-gray-300 placeholder-gray-400"
                             }
                         `}
+                        checked={val === e.value}
                     />
                     <label htmlFor={`${id}${i}`}>{e.label}</label>
                 </div>)}

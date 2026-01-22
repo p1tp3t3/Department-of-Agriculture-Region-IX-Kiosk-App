@@ -6,7 +6,7 @@ import { AnimatePresence } from "framer-motion";
 import { motion } from "framer-motion";
 import TextArea from "@/Components/input/textarea";
 import { APICall } from "@/helpers/api-caller";
-import PositionList from "@/Components/list/position-list";
+import PositionList from "@/Components/list/admin/position-list";
 import { useToast } from "@/context-provider/output-toast-context";
 import { change } from "@/helpers/function";
 import InputList from "@/Components/input/input-list";
@@ -400,14 +400,12 @@ const InfoSettings = ({
                     <b>Change Vision, Mission AND Mandate</b>
                     <form onSubmit={handleVisionMissionMandateSubmit}>
                         <div className="grid gap-5">
-                            <TextArea 
-                                label="Vision" 
-                                plc="Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae excepturi dolore amet, expedita repudiandae ducimus blanditiis quaerat voluptatem voluptates libero earum accusamus, maxime sunt nihil atque ipsum modi quis placeat." 
-                                rows={10} 
-                                name='vision'
-                                onChange={(e) => change(e, setInfoData)}
-                                val={infoData.vision}
-                            />
+                            <div className="w-full">
+                              <TextField
+                                label="Functional Organizational Chart"
+                                type="file"
+                              />
+                            </div>
                             <TextArea 
                                 label="Mission" 
                                 plc="Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae excepturi dolore amet, expedita repudiandae ducimus blanditiis quaerat voluptatem voluptates libero earum accusamus, maxime sunt nihil atque ipsum modi quis placeat." 

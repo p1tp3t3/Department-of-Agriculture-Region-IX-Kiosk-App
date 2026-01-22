@@ -1,19 +1,19 @@
 import TabBtn from "@/Components/button/tab-btn"
 import DropDownField from "@/Components/input/dropdown"
 import SearchBar from "@/Components/input/search-bar"
-import EmployeeList from "@/Components/list/employee-list"
-import AddEmployeeModal from "@/Components/modal/submit/add-employee-modal"
+import EmployeeList from "@/Components/list/admin/employee-list"
+import AddEmployeeModal from "@/Components/modal/submit/add/add-employee-modal"
 import AuthLayout from "@/Layouts/auth-layout"
 import { List, Plus } from "lucide-react"
 import { useContext, useEffect, useState } from "react"
 import { Users, Building2, Settings } from "lucide-react";
 import { ListProvider } from "@/context-provider/list-context"
 import NormalBtn from "@/Components/button/normal-btn"
-import EditEmployeeModal from "@/Components/modal/submit/edit-employee-modal"
+import EditEmployeeModal from "@/Components/modal/submit/edit/edit-employee-modal"
 
 
 
-const Employee = (props) => {
+const AdminEmployee = (props) => {
     const [addEmpModal, openAddEmpModal] = useState(false),
           [editEmpModal, openEditEmpModal] = useState(false),
           [activeTab, setActiveTab] = useState(''),
@@ -95,4 +95,4 @@ const Employee = (props) => {
     )
 }
 
-export default Employee
+export default AdminEmployee

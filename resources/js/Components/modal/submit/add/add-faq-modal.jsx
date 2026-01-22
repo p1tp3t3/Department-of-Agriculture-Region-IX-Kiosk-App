@@ -1,5 +1,5 @@
 import TextField from "@/Components/input/textfield";
-import ModalUp from "../effect/modal-up";
+import ModalUp from "../../effect/modal-up";
 import TextArea from "@/Components/input/textarea";
 import LoaderBtn from "@/Components/button/loader-btn";
 import FileUploadList from "@/Components/input/file-upload-list";
@@ -8,6 +8,7 @@ import { useState } from "react";
 import { APICall } from "@/helpers/api-caller";
 import { useConfirm } from "@/context-provider/confirmation-context";
 import { useToast } from "@/context-provider/output-toast-context";
+import DropDownField from "@/Components/input/dropdown";
 
 const AddFAQModal = (props) => {
     const [urls, setUrls] = useState([]);
@@ -62,6 +63,17 @@ const AddFAQModal = (props) => {
         >
             <form onSubmit={handleSubmit}>
                 <div className="grid gap-5">
+                    <DropDownField
+                        def="Select Category"
+                        list={[
+                            { value: 'general', label: 'General' },
+                            { value: 'building', label: 'Building' },
+                            { value: 'facilities', label: 'Facilities' },
+                            { value: 'internal service', label: 'Internal Service' },
+                            { value: 'external service', label: 'External Service' },
+                            { value: 'events', label: 'Events' }
+                        ]}
+                    />
                     <TextField
                         label="Question"
                         name='question'
