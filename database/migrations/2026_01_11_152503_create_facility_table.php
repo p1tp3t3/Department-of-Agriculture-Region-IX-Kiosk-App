@@ -14,8 +14,6 @@ return new class extends Migration
         Schema::create('facility', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->boolean('is_department')
-                  ->default(false);
             $table->foreignId('building_id')
                   ->constrained('building')
                   ->cascadeOnDelete()

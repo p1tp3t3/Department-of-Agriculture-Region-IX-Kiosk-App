@@ -1,7 +1,8 @@
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const InputList = ({
+  label = 'Label',
   values = [],
   placeholder = ["Enter value", "Enter value"],
   name,
@@ -148,7 +149,8 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, null, e.target.value)
               }
-              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
+                focus:ring-2 focus:ring-green-500 focus:border-green-500"
             />
         )
     }
@@ -156,22 +158,25 @@ const InputList = ({
 
   return (
     <div className="grid gap-3 w-full">
+      <h3 className="text-sm font-medium text-gray-700">{label}</h3>
       {/* Buttons */}
       <div className="grid gap-2">
         {/* Add Row */}
-        <button
-          type="button"
-          onClick={addInput}
-          className="
-            inline-flex items-center gap-2
-            text-sm font-medium
-            text-green-600
-            hover:text-green-700
-            transition
-          "
-        >
-          <Plus className="w-4 h-4" /> {addBtnLabel}
-        </button>
+        <div>
+          <button
+            type="button"
+            onClick={addInput}
+            className="
+              inline-flex items-center gap-2
+              text-sm font-medium
+              text-green-600
+              hover:text-green-700
+              transition
+            "
+          >
+            <Plus className="w-4 h-4" /> {addBtnLabel}
+          </button>
+        </div>
 
         {enableResetter && (
           <button
@@ -197,16 +202,16 @@ const InputList = ({
         }`}
       >
         {inputs.map((val, index) => (
-          <div key={index} className="flex gap-2 w-full border-b pb-4">
+          <div key={index} className="flex gap-2 w-full border-b pb-2">
             {fieldNumber(index, val)}
             <div>
               <button
                 type="button"
                 onClick={() => removeInput(index)}
                 disabled={inputs.length === 1}
-                className="px-3 py-2 text-white bg-red-500 rounded hover:bg-red-600 disabled:opacity-40"
+                className="p-2 text-red-500 hover:bg-red-50 rounded-md disabled:opacity-40"
               >
-                ✕
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           </div>

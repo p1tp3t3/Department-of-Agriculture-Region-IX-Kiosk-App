@@ -14,8 +14,7 @@ return new class extends Migration
         Schema::create('announcement', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->text('picture')->nullable();
-            $table->text('content');
+            $table->text('description');
             $table->timestamps();
         });
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Facility;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,13 @@ use Inertia\Inertia;
 class ServiceController extends Controller
 {
     public function index() {
-        return Inertia::render('admin/service', []);
+        $services = Service::with('facility')->latest('created_at')->get()->map(fn($d) => [ 'id' => $d->id, 'name' => $d->name, 'department' => $d->facility->name, 'description' => $d->description, 'pdf_file' => $d->pdf_file ]);
+        $facilities = Facility::get()->map(fn($d) => [ 'id' => $d->id, 'name' => $d->name ]);
+
+        return Inertia::render('admin/service', [
+            'facility_list' => $facilities,
+            'service_list' => $services
+        ]);
     }
 
     public function store(Request $request) { 
@@ -20,22 +27,20 @@ class ServiceController extends Controller
         try {
             $request->validate([
                 'name' => 'required|string',
-                'type' => 'required|in:internal,external',
+                'department' => 'required',
                 'description' => 'required|string',
-                'file' => 'nullable|file|mimes:pdf|max:2048',
+                'file' => 'file|mimes:pdf|max:2048',
             ]);
+            $pdf = $request->file('file');
             $data = [
                 'name' => $request->name,
-                'type' => $request->type,
+                'facility_id' => $request->department,
                 'description' => $request->description,
-                'file_path' => null,
+                'pdf_file' => 'service_' . uniqid() . '.' . $pdf->getClientOriginalExtension(),
             ];
-            $service = Service::create($data);
+            Service::create($data);
 
-            File::put(public_path("services/{$request->file->getClientOriginalName()}"), $request->file->getContent());
-            Service::where('id', $service->id)->update([
-                'file_path' => "{$request->file->getClientOriginalName()}"
-            ]);
+            File::put(public_path("services/{$data['pdf_file']}"), $pdf->getContent());
 
             DB::commit();
             return response()->json('Service created successfully', 201);

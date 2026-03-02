@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Building extends Model
 {
     public $table = 'building',
-           $fillable = ['name'];
+           $fillable = ['name', 'picture'];
 
     public function floor() {
         return $this->hasMany(Floor::class, 'building_id', 'id');

@@ -37,7 +37,9 @@ export class APICall {
 
   async fetch() {
     try {
-      const response = await axios.get(this.link, {
+      const method = this.method == 'post' ? axios.post : axios.get
+
+      const response = await method(this.link, this.data, {
         headers: this.headers,
         onDownloadProgress: this.onProgress
           ? (progressEvent) => {

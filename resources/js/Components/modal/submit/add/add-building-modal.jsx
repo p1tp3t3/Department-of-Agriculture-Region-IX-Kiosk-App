@@ -6,10 +6,9 @@ import LoaderBtn from "@/Components/button/loader-btn"
 import { change } from "@/helpers/function"
 import { APICall } from "@/helpers/api-caller"
 import { useToast } from "@/context-provider/output-toast-context"
-import FileUploadList from "@/Components/input/file-upload-list"
 
 const AddBuildingModal = (props) => {
-    const [floor_list, setFloorList] = useState(null),
+    const [floor_list, setFloorList] = useState([]),
           [submit, setSubmit] = useState(false)
 
     const [data, setData] = useState({
@@ -20,15 +19,18 @@ const AddBuildingModal = (props) => {
     const handleSubmit = (e) => {
         e.preventDefault();
         if (submit) return;
-
+        const rawData = new FormData(e.target)
         const formData = new FormData();
         formData.append("name", data.name);
 
         floor_list.forEach((floor, index) => {
-            formData.append(`floor_list[${index}][name]`, floor.label);
-            formData.append(`floor_list[${index}][file]`, floor.file);
+            formData.append(`floor_list[${index}]`, floor);
         });
 
+        formData.append('picture', rawData.get('picture'))
+
+        formData.forEach((val, key) => console.log(`${key}: ${val}`))
+        
         setSubmit(true);
 
         new APICall({
@@ -65,13 +67,19 @@ const AddBuildingModal = (props) => {
                             onChange={(e) => change(e, setData)}
                             val={data.name}
                         />
-                        <FileUploadList
-                            placeholder='Floor Name'
-                            name='floor'
-                            addLabelBtn="Add Floor"
-                            label='Floor'
-                            uploadLabelBtn='Upload Floor Plan'
-                            onChange={setFloorList}
+                        <TextField
+                            type="file"
+                            label="Picture"
+                            name="picture"
+                        />
+                        <InputList
+                            label="Floors"
+                            values={floor_list}
+                            placeholder={['Floor Name']}
+                            addBtnLabel="Add Floor"
+                            mode='single'
+                            name='floor_list'
+                            onValuesChange={setFloorList}
                         />
                         <LoaderBtn label='Create' variant="green" load={submit} />
                     </div>

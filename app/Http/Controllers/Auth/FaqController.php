@@ -34,6 +34,7 @@ class FaqController extends Controller
         DB::beginTransaction();
         try {
             $request->validate([
+                'category' => 'required|string',
                 'question' => 'required|string',
                 'answer' => 'required|string',
 
@@ -43,6 +44,7 @@ class FaqController extends Controller
             ]);
 
             $faq = FAQ::create([
+                'category' => $request->category,
                 'question' => $request->question,
                 'answer' => $request->answer,
             ]);
@@ -59,23 +61,34 @@ class FaqController extends Controller
 
             DB::commit();
             return response()->json([
-                'message' => $request->all()
+                'message' => $request->all(),
+                'list' => self::get_faqs()
             ]);
         }catch(Exception $x) {
             DB::rollBack();
-            return response()->json('An error occurred. Please try again later.', 500);
+            return response()->json([
+                'message' => 'An error occurred. Please try again later.',
+                'error' => $x->getMessage()
+            ], 500);
         }
     }
 
 
     public function update(Request $request) { }
 
-    public function destroy(Request $request) { }
+    public function destroy(Request $request) {
+        FAQ::where('id', $request->id)->delete();
+        return response()->json([
+            'message' => 'Selected Question Has Been Deleted Successfully',
+            'list' => self::get_faqs()
+        ]);
+    }
 
     public function get_faqs() {
         return FAQ::with('url')->latest('created_at')->get()->map(function($d) {
             return [
                 'id' => $d->id,
+                'category' => $d->category,
                 'question' => $d->question,
                 'answer' => $d->answer,
                 'created_at' => $d->created_at->format('F d, Y (h:i A)'),

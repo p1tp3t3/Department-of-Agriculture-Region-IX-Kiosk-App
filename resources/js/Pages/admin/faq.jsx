@@ -2,6 +2,7 @@ import NormalBtn from "@/Components/button/normal-btn"
 import SearchBar from "@/Components/input/search-bar"
 import FAQList from "@/Components/list/admin/faq-list"
 import AddFAQModal from "@/Components/modal/submit/add/add-faq-modal"
+import { ListProvider } from "@/context-provider/list-context"
 import AuthLayout from "@/Layouts/auth-layout"
 import { Plus } from "lucide-react"
 import { useState } from "react"
@@ -9,7 +10,8 @@ import { useState } from "react"
 
 const AdminFAQ = (props) => {
 
-    const [addFAQModal, openAddFAQModal] = useState(false)
+    const [addFAQModal, openAddFAQModal] = useState(false),
+          [faq_list, setFaqList] = useState(props.faq_list)
 
 
     return (
@@ -18,6 +20,7 @@ const AdminFAQ = (props) => {
             <AddFAQModal
                 open={addFAQModal}
                 onClose={() => openAddFAQModal(!addFAQModal)}
+                setter={setFaqList}
             />
             <div className="grid gap-6">
                 <div>
@@ -35,7 +38,9 @@ const AdminFAQ = (props) => {
                         </div>
                     </div>
                     <div>
-                        <FAQList list={props.faq_list} />
+                        <ListProvider setter={setFaqList}>
+                            <FAQList list={faq_list} />
+                        </ListProvider>
                     </div>
                 </div>
             </div>

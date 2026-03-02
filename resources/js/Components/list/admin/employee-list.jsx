@@ -2,6 +2,9 @@ import { useContext } from "react";
 import { motion } from "framer-motion";
 import ListContext from "@/context-provider/list-context";
 import { Pencil, Trash2 } from "lucide-react";
+import { useConfirm } from "@/context-provider/confirmation-context";
+import { useToast } from "@/context-provider/output-toast-context";
+import { APICall } from "@/helpers/api-caller";
 
 const listVariants = {
   hidden: { opacity: 0 },
@@ -39,7 +42,36 @@ const EmployeeList = ({ list }) => {
 
 const Card = ({ data }) => {
 
-  const { editInfo } = useContext(ListContext)
+  const { editInfo, setter } = useContext(ListContext)
+  const { showConfirm } = useConfirm(),
+        { showToast } = useToast()
+
+  const handleDelete = () => {
+    showConfirm({
+      title: `Delete Employee ${data.id_number}`,
+      message:
+        "This employee will be deleted permanently. Are you sure?",
+      onProceed: ({ done, setLoading }) => {
+        setLoading(true)
+        new APICall({
+          link: '/employee/delete',
+          method: 'POST',
+          data: { id: data.id_number },
+          setter: (e) => setter(e.list),
+          onSuccess: () => {
+            showToast('Selected Employee Has Been Deleted Successfully', 'success')
+            setLoading(false)
+            done()
+          },
+          onError: () => {
+            showToast('There Was An Error While Deleting Selected Employee', 'error')
+            setLoading(false)
+            done()
+          }
+        }).fetch()
+      },
+    });
+  }
 
   return (
     <motion.div
@@ -76,6 +108,7 @@ const Card = ({ data }) => {
             text-gray-600 hover:text-red-600 hover:bg-red-50
             transition
           "
+          onClick={handleDelete}
         >
           <Trash2 className="w-4 h-4" />
         </button>

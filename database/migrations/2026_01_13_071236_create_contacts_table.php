@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('contacts', function (Blueprint $table) {
             $table->id();
             $table->string('label');
+            $table->string('icon');
             $table->string('info');
             $table->text('link')
                   ->nullable();

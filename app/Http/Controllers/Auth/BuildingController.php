@@ -8,7 +8,6 @@ use App\Models\Employee;
 use App\Models\Facility;
 use App\Models\Floor;
 use Carbon\Carbon;
-use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -18,22 +17,7 @@ use Inertia\Inertia;
 class BuildingController extends Controller
 {
     public function index() {
-        $buildings = Building::with('floor')->latest('created_at')->get()->map(function($d) {
-            return [
-                'id' => Crypt::encrypt($d->id),
-                'name' => $d->name,
-                'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
-                'floor' => $d->floor->map(function($f) {
-                    return [
-                        'id' => Crypt::encrypt($f->id),
-                        'name' => $f->name,
-                        'floor_plan' => $f->floor_plan,
-                        'count' => Facility::where('floor_id', $f->id)->count()
-                    ];
-                })
-            ];
-        });
-
+        $buildings = self::get_building();
 
         return Inertia::render('admin/building', [ 'building_list' => $buildings ]);
     }
@@ -45,33 +29,33 @@ class BuildingController extends Controller
         try {
             $request->validate([
                 'name' => 'required|string|max:255',
+                'picture' => 'required',
                 'floor_list' => 'nullable|array',
-                'floor_list.*.name' => 'required|string|max:255',
-                'floor_list.*.file' => 'required|file|max:10240',
+                'floor_list.*' => 'required|string|max:255',
             ]);
+
 
             // Create building
             $building = Building::create([
                 'name' => ucwords($request->name),
+                'picture' => 'p'
             ]);
+            $buildingFileName = "building_" . uniqid() . '.' . $request->file('picture')->getClientOriginalExtension();
+
+            Building::where('id', $building->id)->update([
+                'picture' => $buildingFileName
+            ]);
+            $request->file('picture')->move(public_path('images/building'), $buildingFileName);
+
 
             // Save floors
             if ($request->has('floor_list')) {
-                $i = 1;
                 foreach ($request->floor_list as $floor) {
-                    $fileName = 'floor-plan-' . $building->id . '-' . $i .'.'. $floor['file']->getClientOriginalExtension();
-
-                    $floor['file']->move(
-                        public_path("images/floor-plan"),
-                        $fileName 
-                    );
 
                     Floor::insert([
                         'building_id' => $building->id,
-                        'name' => ucwords($floor['name']),
-                        'floor_plan' => $fileName, // nullable
+                        'name' => ucwords($floor),
                     ]);
-                    $i++;
                 }
             }
 
@@ -79,6 +63,7 @@ class BuildingController extends Controller
 
             return response()->json([
                 'message' => 'New Building Has Been Successfully Created',
+                'list' => self::get_building(),
                 'building_id' => $building->id
             ], 201);
 
@@ -93,16 +78,44 @@ class BuildingController extends Controller
     }
 
     public function update(Request $request) {
+        $request->validate([
+            'floor_list' => 'nullable|array',
+            'floor_list.*' => 'required|string|max:255',
+        ]);
 
+        DB::beginTransaction();
+        try {
+            // Save floors
+            if ($request->has('floor_list')) {
+                foreach ($request->floor_list as $floor) {
+                    Floor::updateOrInsert(
+                        ['id' => $floor['id']],
+                        ['building_id' => $request->building_id, 'name' => ucwords($floor['name'])]
+                    );
+                }
+            }
+            DB::commit();
+        }catch(\Throwable $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'message' => 'There Was An Error In Updating Building',
+                'error' => $e->getMessage()
+            ], 400);
+        }
     }
 
     public function destroy(Request $request) {
-        $building = Building::where('id', $request->id);
+        $buildingId = Crypt::decrypt($request->id);
+        $building = Building::where('id', $buildingId);
 
-        self::delete_facility_picture($request->id, 'building');
-        self::delete_employee_profile($request->id, 'building');
+        self::delete_facility_picture($buildingId, 'building');
+        self::delete_employee_profile($buildingId, 'building');
         $building->delete();
-        return response()->json('Selected Building Deleted Successfully');
+        return response()->json([
+            'message' => 'Selected Building Deleted Successfully',
+            'list' => self::get_building()
+        ]);
     }
 
     private function delete_facility_picture($id, $relation) {
@@ -126,5 +139,21 @@ class BuildingController extends Controller
 
         foreach($employees as $p)
             File::delete(public_path("images/profile-pic/{$p['profile_picture']}"));
+    }
+    public function get_building() {
+        return Building::with('floor')->latest('created_at')->get()->map(function($d) {
+            return [
+                'id' => Crypt::encrypt($d->id),
+                'name' => $d->name,
+                'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
+                'floor' => $d->floor->map(function($f) {
+                    return [
+                        'id' => Crypt::encrypt($f->id),
+                        'name' => $f->name,
+                        'count' => Facility::where('floor_id', $f->id)->count()
+                    ];
+                })
+            ];
+        });
     }
 }

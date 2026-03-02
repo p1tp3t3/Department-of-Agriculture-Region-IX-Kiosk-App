@@ -11,10 +11,7 @@ import AddNewsModal from "@/Components/modal/submit/add/add-news-modal"
 
 
 const AdminNewsAnnouncements = (props) => {
-    const [tab, setTab] = useState('news'),
-          
-          [addNewsModal, openAddNewsModal] = useState(false),
-          [addAnnouncementModal, oepnAddAnnouncementModal] = useState(false)
+    const [tab, setTab] = useState('news')
 
     const tabList = [
         ['News', 'news'], 
@@ -22,15 +19,6 @@ const AdminNewsAnnouncements = (props) => {
     ]
 
     return (
-        <>
-        <AddNewsModal
-            open={addNewsModal}
-            onClose={() => openAddNewsModal(!addNewsModal)}
-        />
-        <AddAnnouncementModal
-            open={addAnnouncementModal}
-            onClose={() => oepnAddAnnouncementModal(!addAnnouncementModal)}
-        />
         <AuthLayout>
             <div className="grid gap-6">
                 <div>
@@ -64,7 +52,7 @@ const AdminNewsAnnouncements = (props) => {
                         transition={{ duration: 0.25, ease: "easeOut" }}
                         className="grid gap-5"
                     >
-                        <News openAddModal={openAddNewsModal} />
+                        <News list={props.news_list} />
                     </motion.div>)}
                     {tab === "announcements" && (
                     <motion.div
@@ -75,54 +63,63 @@ const AdminNewsAnnouncements = (props) => {
                         transition={{ duration: 0.25, ease: "easeOut" }}
                         className="grid gap-5"
                     >
-                        <Announcements openAddModal={oepnAddAnnouncementModal} />
+                        <Announcements list={props.announcement_list} />
                     </motion.div>)}
                 </AnimatePresence>
             </div>
         </AuthLayout>
-        </>
     )
 }
 
-const News = ({ openAddModal }) => {
+const News = ({ list }) => {
+    const [addNewsModal, openAddNewsModal] = useState(false)
     return (
         <div className="grid gap-5">
+            <AddNewsModal
+                open={addNewsModal}
+                onClose={() => openAddNewsModal(!addNewsModal)}
+            />
             <div className="flex justify-between">
                 <div className="w-[25rem]">
                     <SearchBar />
                 </div>
                 <div className="flex-shrink-0">
                     <NormalBtn
-                        onClick={() => openAddModal(true) }
+                        onClick={() => openAddNewsModal(true) }
                     >
                         <Plus /> New
                     </NormalBtn>
                 </div>
             </div>
             <div>
-                <NewsList />
+                <NewsList list={list} />
             </div>
         </div>
     )
 }
 
-const Announcements = ({ openAddModal }) => {
+const Announcements = ({ list }) => {
+    const [addAnnouncementModal, openAddAnnouncementModal] = useState(false)
     return (
         <div className="grid gap-5">
+            <AddAnnouncementModal
+                open={addAnnouncementModal}
+                onClose={() => openAddAnnouncementModal(!addAnnouncementModal)}
+            />
             <div className="flex justify-between">
                 <div className="w-[25rem]">
                     <SearchBar />
                 </div>
                 <div className="flex-shrink-0">
                     <NormalBtn
-                        onClick={() => openAddModal(true) }
+                        onClick={() => openAddAnnouncementModal(true) }
                     >
                         <Plus /> New Announcement
                     </NormalBtn>
                 </div>
             </div>
             <div>
-                <AnnouncementList />
+                <AnnouncementList list={list} />
             </div>
         </div>
     )

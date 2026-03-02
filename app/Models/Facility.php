@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Facility extends Model
 {
+    /** @use HasFactory<\Database\Factories\FacilityFactory> */
+    use HasFactory;
+
     public $table = 'facility',
-           $fillable = ['name', 'building_id', 'floor_id', 'picture', 'description', 'is_department'];
+           $fillable = ['name', 'building_id', 'floor_id', 'picture', 'description'];
 
     public function building() {
         return $this->belongsTo(Building::class, 'building_id', 'id');
@@ -17,5 +21,8 @@ class Facility extends Model
     }
     public function employee() {
         return $this->hasMany(Employee::class, 'facility_id', 'id');
+    }
+    public function service() {
+        return $this->hasMany(Service::class, 'facility_id', 'id');
     }
 }

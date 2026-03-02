@@ -1,11 +1,6 @@
 import { Link } from "@inertiajs/react";
 import {
-  Newspaper,
   Building2,
-  Briefcase,
-  HelpCircle,
-  Info,
-  Home,
   ArrowBigLeft,
   TreeDeciduous,
   User2,
@@ -13,33 +8,25 @@ import {
   Calendar,
   Contact,
   InfoIcon,
-  HelpCircleIcon
+  HelpCircleIcon,
+  Grid,
+  Box
 } from "lucide-react";
-import logo from '@/images/logo.png'
 
 const ClientSideBar = ({ type = null }) => {
     return (
         <aside className="h-screen sticky top-0 w-[16rem] flex-shrink-0 bg-gradient-to-b from-[#1B4332] via-[#2D6A4F] to-[#40916C] text-gray-300 flex flex-col border-r border-white/5 gap-5">
 
-          {/*
           <div className="">
-              <div className="mt-auto px-6 py-4 border-b border-white/5 flex items-center gap-3">
-                  <img
-                      src={logo}
-                      alt="user"
-                      className="w-[3rem] h-[3rem]"
-                  />
-                  <div>
-                      <div className="text-sm font-medium text-white">
-                          Department of Agriculture - Region IX
-                      </div>
-                  </div>
+              <div className="mt-auto px-6 py-9 border-b border-white/5 flex items-center gap-3">
+                    <div className="text-[1.5em] font-medium w-full text-white text-center">
+                        <b>Kiosk App</b>
+                    </div>
               </div>
-          </div> */}
-
+          </div> 
           {/* Main Navigation */}
-          <nav className="px-4 space-y-1 overflow-hidden overflow-y-auto py-10">
-              {NavInfo(type).map((e, i) => 
+          <nav className="px-4 space-y-1 overflow-hidden overflow-y-auto pb-10">
+              {NavInfo().map((e, i) => 
               <SidebarItem 
                 key={i}
                 icon={e.icon} 
@@ -72,37 +59,17 @@ const SidebarItem = ({ icon, label, route, active }) => {
   );
 };
 
-const NavInfo = (type) => {
-  return type == 'service'
-  ?
-  [
+const NavInfo = () => {
+  return [
     {
-      label: "Internal Services",
-      route: "/services/internal",
-      icon: <Building2 className="w-5 h-5" />,
+      label: "Dashboard",
+      route: "/overview/dashboard",
+      icon: <Grid className="w-5 h-5" />,
     },
     {
-      label: "External Services",
-      route: "/services/external",
-      icon: <Building2 className="w-5 h-5" />,
-    },
-    {
-      label: "FAQ",
-      route: "/services/faq",
-      icon: <HelpCircle className="w-5 h-5" />,
-    },
-    {
-      label: "Back to Home",
-      route: "/home",
-      icon: <ArrowBigLeft className="w-5 h-5" />,
-    },
-  ]
-  :
-  [
-    {
-      label: "About Us",
-      route: "/overview/basic-info",
-      icon: <InfoIcon className="w-5 h-5" />,
+      label: "Services",
+      route: "/overview/service",
+      icon: <Box className="w-5 h-5" />,
     },
     {
       label: "Buildings and Facilities",
@@ -133,6 +100,11 @@ const NavInfo = (type) => {
       label: "FAQs",
       route: "/overview/faq",
       icon: <HelpCircleIcon className="w-5 h-5" />,
+    },
+    {
+      label: "About Us",
+      route: "/overview/basic-info",
+      icon: <InfoIcon className="w-5 h-5" />,
     },
     {
       label: "Contacts",

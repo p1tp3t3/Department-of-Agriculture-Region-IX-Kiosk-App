@@ -26,19 +26,30 @@ const modalVariants = {
 
 const ConfirmProvider = ({ children }) => {
   const [confirm, setConfirm] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const showConfirm = ({ title, message, onProceed, onCancel }) => {
     setConfirm({ title, message, onProceed, onCancel });
   };
 
-  const closeConfirm = () => setConfirm(null);
+  const closeConfirm = () => {
+    setLoading(false);
+    setConfirm(null);
+  };
 
   const proceed = async () => {
-    if (confirm?.onProceed) await confirm.onProceed();
-    closeConfirm();
+    if (!confirm?.onProceed) return;
+
+    try {
+      setLoading(true);
+      await confirm.onProceed({ done: closeConfirm, setLoading });
+    } catch (e) {
+      setLoading(false);
+    }
   };
 
   const cancel = () => {
+    if (loading) return;
     confirm?.onCancel?.();
     closeConfirm();
   };
@@ -95,21 +106,37 @@ const ConfirmProvider = ({ children }) => {
               </div>
 
               {/* Message */}
-              <p className="text-black mb-6 leading-relaxed">{confirm.message}</p>
+              <p className="text-black mb-6 leading-relaxed">
+                {confirm.message}
+              </p>
 
               {/* Actions */}
               <div className="flex justify-end gap-3 text-white">
                 <button
                   onClick={cancel}
-                  className="px-5 py-2 rounded-lg bg-red-700 hover:bg-red-600 transition text-sm font-medium"
+                  disabled={loading}
+                  className="px-5 py-2 rounded-lg bg-red-700 hover:bg-red-600 transition text-sm font-medium disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
+
                 <button
                   onClick={proceed}
-                  className="px-5 py-2 rounded-lg text-white bg-gradient-to-r from-green-500 to-green-600 font-semibold shadow-md hover:from-green-400 hover:to-green-500 transition"
+                  disabled={loading}
+                  className="px-5 py-2 rounded-lg bg-gradient-to-r from-green-500 to-green-600 font-semibold shadow-md hover:from-green-400 hover:to-green-500 transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
                 >
-                  Proceed
+                  {loading && (
+                    <motion.span
+                      className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
+                      animate={{ rotate: 360 }}
+                      transition={{
+                        repeat: Infinity,
+                        duration: 0.8,
+                        ease: "linear",
+                      }}
+                    />
+                  )}
+                  {loading ? "Processing..." : "Proceed"}
                 </button>
               </div>
             </motion.div>

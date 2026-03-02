@@ -2,21 +2,21 @@ import TextField from "@/Components/input/textfield"
 import ModalUp from "../../effect/modal-up"
 import LoaderBtn from "@/Components/button/loader-btn"
 import TextArea from "@/Components/input/textarea"
-import RadioButton from "@/Components/input/radio"
+import DropdownField from '@/Components/input/dropdown'
 import { useState } from "react"
 import { APICall } from "@/helpers/api-caller"
 import { useToast } from "@/context-provider/output-toast-context"
 
 const AddServiceModal = (props) => {
 
-    const { showToast } = useToast()
     const [submit, setSubmit] = useState(false)
     const [data, setData] = useState({
         name: '',
-        type: 'internal',
+        department: '',
         description: '',
         file: null,
     })
+    const { showToast } = useToast();
 
     const handleChange = (e) => {
         const { name, type, value, files } = e.target;
@@ -68,7 +68,7 @@ const AddServiceModal = (props) => {
             modaClassName="w-[35rem]"
         >
             <div>
-                <form action="">
+                <form onSubmit={handleSubmit}>
                     <div className="grid gap-5">
                         <div className="grid gap-3">
                             <TextField
@@ -78,15 +78,11 @@ const AddServiceModal = (props) => {
                                 val={data.name}
                                 name='name'
                             />
-                            <RadioButton
-                                label="Service Type"
-                                list={[
-                                    { value: "internal", label: "Internal" },
-                                    { value: "external", label: "External" }
-                                ]}
-                                name="type"
+                            <DropdownField
+                                def='Select Department'
+                                name="department"
                                 onChange={handleChange}
-                                val={data.type}
+                                list={props.departments}
                             />
                             <TextArea
                                 label="Description"

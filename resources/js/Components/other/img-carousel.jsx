@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const ImgCarousel = () => {
+const ImgCarousel = ({ list }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const touchStartX = useRef(null);
   const touchEndX = useRef(null);
@@ -31,13 +31,13 @@ const ImgCarousel = () => {
 
   const prevImage = () => {
     setCurrentIndex((prev) =>
-      prev === 0 ? images.length - 1 : prev - 1
+      prev === 0 ? list.length - 1 : prev - 1
     );
   };
 
   const nextImage = () => {
     setCurrentIndex((prev) =>
-      prev === images.length - 1 ? 0 : prev + 1
+      prev === list.length - 1 ? 0 : prev + 1
     );
   };
 
@@ -79,7 +79,7 @@ const ImgCarousel = () => {
     >
       {/* Slides */}
       <div className="w-full h-full relative">
-        {images.map((image, index) => (
+        {list.map((image, index) => (
           <div
             key={index}
             className={`absolute inset-0 transition-opacity duration-700 ${
@@ -87,8 +87,7 @@ const ImgCarousel = () => {
             }`}
           >
             <img
-              src={image.url}
-              alt={image.caption}
+              src={`/images/org-info/${image}`}
               className="w-full h-full object-cover"
             />
           </div>
@@ -112,7 +111,7 @@ const ImgCarousel = () => {
 
       {/* Indicators */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2">
-        {images.map((_, index) => (
+        {list.map((_, index) => (
           <button
             key={index}
             onClick={() => goToSlide(index)}

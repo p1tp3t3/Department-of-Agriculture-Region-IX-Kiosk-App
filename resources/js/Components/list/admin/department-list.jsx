@@ -39,19 +39,14 @@ const DepartmentList = ({ list }) => {
 }
 
 
-const Card = ({ data, onEdit, onDelete }) => {
-  const { setter } = useContext(ListContext);
-
-  const { showToast } = useToast()
+const Card = ({ data }) => {
   const { showConfirm } = useConfirm()
 
-  const handleDelete = (i) => {
+  const handleDelete = () => {
     showConfirm({
-      title: 'Delete ' + data.name,
-      message: `All Employees That Are Linked To The ${data.name} Will Be Deleted. Are You Sure You Want To Delete It?`,
-      onProceed: () => {
-        alert('test delete')
-      }
+      title: "Delete " + data.name,
+      message: `All Employees linked to ${data.name} will be deleted. Continue?`,
+      onProceed: () => alert("test delete"),
     })
   }
 
@@ -59,75 +54,80 @@ const Card = ({ data, onEdit, onDelete }) => {
     <motion.div
       variants={cardVariants}
       className="
-        relative
-        p-5
-        rounded-xl
-        border border-gray-100
         bg-white
-        cursor-pointer
-        transition-all
+        border border-gray-100
+        rounded-xl
+        overflow-hidden
         group
-        hover:border-green-600
+        transition-all
         hover:shadow-lg
-        flex
-        gap-3
       "
     >
-      {/* Action Buttons */}
-      <div
-        className="
-          absolute top-3 right-3 flex gap-2
-          opacity-0 group-hover:opacity-100
-          transition-opacity
-        "
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
+      {/* IMAGE (TOP) */}
+      <div className="relative h-44 w-full overflow-hidden">
+        <img
+          src={`/images/facility/${data.picture}`}
+          alt={data.name}
           className="
-            p-2 rounded-lg bg-white border border-gray-200
-            text-gray-600 hover:text-green-600 hover:bg-green-50
-            transition
+            w-full h-full
+            object-cover
+            transition-transform
+            duration-500
+            group-hover:scale-105
           "
-        >
-          <Pencil className="w-4 h-4" />
-        </button>
+        />
 
-        <button
-          onClick={() => handleDelete(data.id)}
+        {/* Action Buttons */}
+        <div
           className="
-            p-2 rounded-lg bg-white border border-gray-200
-            text-gray-600 hover:text-red-600 hover:bg-red-50
-            transition
+            absolute top-2 right-2 flex gap-2
+            opacity-0 group-hover:opacity-100
+            transition-opacity
           "
+          onClick={(e) => e.stopPropagation()}
         >
-          <Trash2 className="w-4 h-4" />
-        </button>
+          <button className="p-2 bg-white/90 rounded-lg shadow text-gray-700 hover:text-green-600 transition">
+            <Pencil className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={handleDelete}
+            className="p-2 bg-white/90 rounded-lg shadow text-gray-700 hover:text-red-600 transition"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Icon / Avatar */}
-      <div className="w-12 h-12 flex items-center justify-center rounded-full bg-green-100 text-green-600 group-hover:bg-green-200 transition">
-        <Building2 className="w-6 h-6" />
-      </div>
+      {/* DETAILS (BOTTOM) */}
+      <div className="p-5 space-y-3">
+        {/* Header */}
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 flex items-center justify-center rounded-full bg-green-100 text-green-700">
+            <Building2 className="w-5 h-5" />
+          </div>
 
-      {/* Content */}
-      <div className="grid gap-2">
-        <h3 className="text-lg font-semibold text-gray-800 group-hover:text-green-700 transition">
-          {data.name || "Department Name"}
-        </h3>
+          <h3 className="text-lg font-semibold text-gray-800">
+            {data.name || "Department Name"}
+          </h3>
+        </div>
 
+        {/* Location */}
         <p className="text-sm text-gray-500">
-          {data.building} ({data.floor})
+          {data.building} • {data.floor}
         </p>
 
+        {/* Description */}
         {data.description && (
-          <p className="text-sm text-gray-500 line-clamp-2">
+          <p className="text-sm text-gray-600 line-clamp-2">
             {data.description}
           </p>
         )}
 
+        {/* Members */}
         {data.count !== undefined && (
-          <div className="text-sm flex gap-1 items-center text-gray-700 font-medium">
-            <Users2 className="w-5 h-5" />
+          <div className="flex items-center gap-1 text-sm font-medium text-gray-700">
+            <Users2 className="w-4 h-4" />
             <span>
               {data.count} {data.count > 1 ? "Members" : "Member"}
             </span>
@@ -135,8 +135,9 @@ const Card = ({ data, onEdit, onDelete }) => {
         )}
       </div>
     </motion.div>
-  );
-};
+  )
+}
+
 
 
 

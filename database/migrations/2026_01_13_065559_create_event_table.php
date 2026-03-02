@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('event', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->date('date');
-            $table->text('picture')->nullable();
+            $table->dateTime('date_time_start');
+            $table->dateTime('date_time_end');
             $table->text('content');
             $table->timestamps();
         });

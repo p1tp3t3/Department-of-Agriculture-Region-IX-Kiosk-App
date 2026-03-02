@@ -10,6 +10,7 @@ const TextField = ({
   val = null,
   onChange,
   variant = "light", // "light" | "dark"
+  required = true
 }) => {
   const isDark = variant === "dark";
   const [showPassword, setShowPassword] = useState(false);
@@ -35,6 +36,7 @@ const TextField = ({
           name={name}
           value={val}
           onChange={onChange}
+          required={required}
           className={`
             w-full px-4 py-3 rounded-lg
             text-sm

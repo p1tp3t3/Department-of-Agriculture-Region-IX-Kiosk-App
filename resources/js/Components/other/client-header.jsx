@@ -8,7 +8,7 @@ const Header = () => {
                 <img src={logo} alt="" className="w-[5.5rem] h-[5.5rem]" />
                 <div>
                     <h1 className="font-bold text-[2.5em]">Department of Agriculture</h1>
-                    <p className="text-[1.5em] text-center">Region IX</p>
+                    <p className="text-[1.5em] text-center">Zamboanga City - Region IX</p>
                 </div>
                 <img src={logo2} alt="" className="w-[5.5rem] h-[5.5rem]" />
             </div>

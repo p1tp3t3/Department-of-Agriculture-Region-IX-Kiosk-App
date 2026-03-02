@@ -1,12 +1,14 @@
 <?php
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\BuildingController;
+use App\Http\Controllers\Auth\ContactController;
 use App\Http\Controllers\Auth\DashboardController;
 use App\Http\Controllers\Auth\EmployeeController;
 use App\Http\Controllers\Auth\EventController;
 use App\Http\Controllers\Auth\FaqController;
 use App\Http\Controllers\Auth\FloorDirectoryController;
 use App\Http\Controllers\Auth\NewsAnnouncementsController;
+use App\Http\Controllers\Auth\OrganizationalChartController;
 use App\Http\Controllers\Auth\ServiceController;
 use App\Http\Controllers\Auth\SettingsController;
 use App\Http\Controllers\ClientController;
@@ -17,7 +19,8 @@ Route::controller(ClientController::class)->group(function() {
     $routes = [
         [ 'route' => '/' , 'func' => 'index' ],
         [ 'route' => '/home' , 'func' => 'index' ],
-        [ 'route' => '/services/{type}' , 'func' => 'service_index' ],
+        [ 'route' => '/overview/dashboard' , 'func' => 'dashboard_index' ],
+        [ 'route' => '/overview/service' , 'func' => 'service_index' ],
         [ 'route' => '/overview' , 'func' => 'basic_info_index' ],
         [ 'route' => '/overview/basic-info' , 'func' => 'basic_info_index' ],
         [ 'route' => '/overview/building' , 'func' => 'building_index' ],
@@ -44,6 +47,7 @@ Route::middleware('auth')->group(function() {
     $routes = [
         [ 'route' => '/dashboard', 'func' => [DashboardController::class, 'index'] ],
         [ 'route' => '/employee', 'func' => [EmployeeController::class, 'index'] ],
+        [ 'route' => '/organizational-chart', 'func' => [OrganizationalChartController::class, 'index'] ],
         [ 'route' => '/building', 'func' => [BuildingController::class, 'index'] ],
         [ 'route' => '/building/{b_id}/floor-directory/{f_id}', 'func' => [FloorDirectoryController::class, 'index'] ],
         [ 'route' => '/service', 'func' => [ServiceController::class, 'index'] ],
@@ -52,6 +56,7 @@ Route::middleware('auth')->group(function() {
         [ 'route' => '/faqs', 'func' => [FaqController::class, 'index'] ],
         [ 'route' => '/faqs/qrcode/file/{id}', 'func' => [FaqController::class, 'get_file'] ],
         [ 'route' => '/settings', 'func' => [SettingsController::class, 'index'] ],
+        [ 'route' => '/contacts', 'func' => [ContactController::class, 'index'] ],
         [ 'route' => '/logout', 'func' => [AuthenticatedSessionController::class, 'destroy'] ],
     ];
 

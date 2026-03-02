@@ -26,11 +26,17 @@ const EmployeeList = ({ list }) => {
       variants={listVariants}
       initial="hidden"
       animate="show"
-      className="grid md:grid-cols-2 gap-4 pr-2"
+      className="grid gap-4 pr-2"
     >
-      {list.map((e, i) => (
+      {list.length != 0
+      ?
+      list.map((e, i) => (
         <Card data={e} key={i} />
-      ))}
+      ))
+      :
+      <div className="text-center text-gray-400 text-lg py-10">
+        No employees available
+      </div>}
     </motion.div>
   );
 };

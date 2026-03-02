@@ -8,7 +8,9 @@ import {
   HelpCircle,
   Settings,
   LogOut,
-  Box
+  Box,
+  Contact,
+  SquareUserRoundIcon
 } from "lucide-react";
 import logo from '@/images/logo.png'
 
@@ -91,6 +93,11 @@ const NavInfo = () => {
       icon: <Users className="w-5 h-5" />,
     },
     {
+      label: "Organizational Chart",
+      route: "/organizational-chart",
+      icon: <SquareUserRoundIcon className="w-5 h-5" />,
+    },
+    {
       label: "Services",
       route: "/service",
       icon: <Box className="w-5 h-5" />,
@@ -109,6 +116,11 @@ const NavInfo = () => {
       label: "FAQs",
       route: "/faqs",
       icon: <HelpCircle className="w-5 h-5" />,
+    },
+    {
+      label: "Contacts",
+      route: "/contacts",
+      icon: <Contact className="w-5 h-5" />,
     },
     {
       label: "Settings",

@@ -5,11 +5,12 @@ import { APICall } from "@/helpers/api-caller"
 const ViewClientServiceModal = (props) => {
     const [data, setData] = useState(null)
 
+    //https://link.springer.com/content/pdf/bfm:978-1-4842-3207-1/1
     useEffect(() => {
         if (props.open) {
             //fetch data here
             new APICall({
-                link: `/service/view/${props.serviceId}`,
+                link: `/api/service/${props.serviceId}`,
                 method: 'GET',
                 setter: setData,
                 onSuccess: (res) => {
@@ -25,15 +26,15 @@ const ViewClientServiceModal = (props) => {
         <ModalUp
             open={props.open}
             onClose={props.onClose}
-            title={<p className="text-[1.4em]">Client Service Details</p>}
+            title={<p className="text-[1.5em]">{data?.name}</p>}
             modaClassName="w-[46rem]"
         >
             <div className="grid gap-5">
-                <div className="text-[1.1em] text-justify">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Maiores libero, pariatur aliquid necessitatibus distinctio temporibus quos aut optio illum voluptatum cupiditate, doloremque, a exercitationem! Nihil molestiae praesentium excepturi beatae nobis.
+                <div className="text-[1em] text-justify">
+                    {data?.description}
                 </div>
                 <div>
-                    <iframe src="https://link.springer.com/content/pdf/bfm:978-1-4842-3207-1/1" frameborder="0" className="w-full h-[50rem]"></iframe>
+                    <iframe src={data?.pdf_file && `/services/${data.pdf_file}`} frameborder="0" className="w-full h-[50rem]"></iframe>
                 </div>
             </div>
         </ModalUp>

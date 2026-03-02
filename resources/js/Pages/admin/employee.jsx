@@ -49,6 +49,7 @@ const AdminEmployee = (props) => {
                 onClose={() => openAddEmpModal(!addEmpModal)}
                 positions={props.position_list}
                 departments={props.department_list}
+                setter={setEmployeeList}
             />
             <div className="grid gap-6">
                 <div>
@@ -62,11 +63,8 @@ const AdminEmployee = (props) => {
                             </div>
                             <div>
                                 <DropDownField
-                                    def='Sort By'
-                                    list={[
-                                        { value: 'Department', label: 'Department' },
-                                        { value: 'Position', label: 'Position' },
-                                    ]}
+                                    def='Select Department'
+                                    list={props.department_list}
                                 />
                             </div>
                         </div>
@@ -77,14 +75,7 @@ const AdminEmployee = (props) => {
                         </div>
                     </div>
                     <div>
-                        <TabBtn
-                            list={tab}
-                            option={activeTab}
-                            onChange={setActiveTab}
-                        />
-                    </div>
-                    <div>
-                        <ListProvider editInfo={handleEditEmpProfile}>
+                        <ListProvider editInfo={handleEditEmpProfile} setter={setEmployeeList}>
                             <EmployeeList list={employee_list} />
                         </ListProvider>
                     </div>

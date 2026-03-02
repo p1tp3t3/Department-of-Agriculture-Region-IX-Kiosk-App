@@ -10,9 +10,11 @@ import PositionList from "@/Components/list/admin/position-list";
 import { useToast } from "@/context-provider/output-toast-context";
 import { change } from "@/helpers/function";
 import InputList from "@/Components/input/input-list";
+import { ListProvider } from "@/context-provider/list-context";
 
 const Settings = (props) => {
   const [tab, setTab] = useState("account");
+  const [position_list, setPositionList] = useState(props.position_list)
 
   const tabList = [
     ['Account Settings', 'account'], 
@@ -32,13 +34,10 @@ const Settings = (props) => {
   })
 
   const [aboutData, setAboutData] = useState({
-    about: props.settings.about
+    about: props.settings?.about
   })
 
   const [infoData, setInfoData] = useState({
-    mission: props.settings.mission,
-    vision: props.settings.vision,
-    mandate: props.settings.mandate
   })
 
   const [contactData, setContactData] = useState({})
@@ -104,7 +103,8 @@ const Settings = (props) => {
                 className="grid gap-5"
             >
                 <PositionSettings
-                  list={props.position_list}
+                  list={position_list}
+                  setter={setPositionList}
                   data={positionData}
                   setData={setPositionData}
                 />
@@ -121,11 +121,7 @@ const Settings = (props) => {
             >
                 <InfoSettings
                   aboutData={aboutData}
-                  infoData={infoData}
-                  contactData={contactData}
                   setAboutData={setAboutData}
-                  setInfoData={setInfoData}
-                  setContactData={setContactData}
                 />
             </motion.div>)}
         </AnimatePresence>
@@ -150,6 +146,8 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
     password: false,
   });
 
+  const { showToast } = useToast()
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -167,21 +165,24 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
 
   const handleUsernameSubmit = (e) => {
     e.preventDefault();
+    const formData = new FormData()
 
+    formData.append('username', data.username)
+    if(submit.username) return
     setSubmit((prev) => ({ ...prev, username: true }));
 
-    new APICall(
-      "/settings/account/username/update",
-      "post",
-      { username: data.username },
-      null,
-      () => {
+    new APICall({
+      link: "/settings/account/username/update",
+      data: formData,
+      onSuccess: () => {
+        showToast('New Username Has Been Updated Successfully', 'success')
         setSubmit((prev) => ({ ...prev, username: false }));
       },
-      () => {
+      onError: () => {
+        showToast('There Was An Error While Updating New Username', 'error')
         setSubmit((prev) => ({ ...prev, username: false }));
       }
-    ).send();
+    }).send();
   };
 
   const handlePasswordSubmit = (e) => {
@@ -286,7 +287,7 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
   );
 };
 
-const PositionSettings = ({ list, data, setData }) => {
+const PositionSettings = ({ list, setter, data, setData }) => {
 
     const { showToast } = useToast()
     const [submit, setSubmit] = useState(false)
@@ -296,22 +297,24 @@ const PositionSettings = ({ list, data, setData }) => {
       
       const f = new FormData()
       f.append('name', data.name)
+      
+      if(submit) return
 
-      if(!submit) {
-        setSubmit(true)
-        new APICall({
-          link: '/settings/position/add',
-          data: f,
-          onSuccess: () => {
-            showToast('New Postion Has Been Created Successfully', 'success')
-            setSubmit(false)
-          },
-          onError: () => {
-            showToast('There Was An Error While Creating New Position', 'error')
-            setSubmit(false)
-          }
-        }).send()
-      }
+      setSubmit(true)
+      new APICall({
+        link: '/settings/position/add',
+        data: f,
+        method: 'POST',
+        setter: (e) => setter(e.list),
+        onSuccess: () => {
+          showToast('New Postion Has Been Created Successfully', 'success')
+          setSubmit(false)
+        },
+        onError: () => {
+          showToast('There Was An Error While Creating New Position', 'error')
+          setSubmit(false)
+        }
+      }).fetch()
     }
     return (
         <Section title="Position Settings">
@@ -337,7 +340,9 @@ const PositionSettings = ({ list, data, setData }) => {
                 </div>
                 <hr />
                 <div>
-                    <PositionList list={list} />
+                    <ListProvider setter={setter}>
+                      <PositionList list={list} />
+                    </ListProvider>
                 </div>
             </div>
         </Section>
@@ -346,33 +351,83 @@ const PositionSettings = ({ list, data, setData }) => {
 
 const InfoSettings = ({
   aboutData, 
-  infoData,
-  contactData,
   setAboutData,
-  setInfoData,
-  setContactData
 }) => {
+
+    const [submit, setSubmit] = useState({
+      about: false,
+      vision: false,
+      mission: false,
+      mandate: false
+    })
+    const { showToast } = useToast()
+
     const handleAboutSubmit = (e) => {
+      e.preventDefault()
       const d = new FormData()
 
       d.append('about', aboutData.about)
+      if(submit.about) return 
+
+      setSubmit((prev) => ({
+        ...prev,
+        about: true
+      }))
 
       new APICall({
-        link: '/settings/info/about/update',
-        data: d
-      })
+        link: '/settings/about/update',
+        data: d,
+        onSuccess: () => {
+          showToast('New About Section Has Been Updated Successfully', 'success')
+          setSubmit((prev) => ({
+            ...prev,
+            about: false
+          }))
+        },
+        onError: () => {
+          showToast('There Was An Error While Updating New About Section', 'error')
+          setSubmit((prev) => ({
+            ...prev,
+            about: false
+          }))
+        }
+      }).send()
     }
-    const handleVisionMissionMandateSubmit = (e) => {
+
+    const handleSubmit = (type, e) => {
       e.preventDefault()
+      
+      const formData = new FormData(e.target)
+      formData.append('type', type)
+
+      if(submit[type]) return 
+
+      setSubmit((prev) => ({
+        ...prev,
+        [type]: true
+      }))
+
+      new APICall({
+        link: `/settings/basic-info/update`,
+        data: formData,
+        onSuccess: () => success(type),
+        onError: () => error(type),
+      }).send()
     }
-    const handleContactSubmit = (e) => {
-      e.preventDefault()
+
+    const success = (type) => {
+      showToast(`New ${type} Section Has Been Updated Successfully`, 'success')
+      setSubmit((prev) => ({
+        ...prev,
+        [type]: false
+      }))
     }
-    const handleFunctionalOrgChartSubmit = (e) => {
-      e.preventDefault()
-    }
-    const handleMemberOrgChartSubmit = (e) => {
-      e.preventDefault()
+    const error = (type) => {
+      showToast(`There Was An Error While Updating New ${type} Section`, 'error')
+      setSubmit((prev) => ({
+        ...prev,
+        [type]: false
+      }))
     }
     return (
         <Section title="Info Settings">
@@ -386,11 +441,11 @@ const InfoSettings = ({
                                 plc="Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae excepturi dolore amet, expedita repudiandae ducimus blanditiis quaerat voluptatem voluptates libero earum accusamus, maxime sunt nihil atque ipsum modi quis placeat." 
                                 rows={10} 
                                 name='about'
-                                onChange={(e) => change(e, setAboutData)}
                                 val={aboutData.about}
+                                onChange={(e) => change(e, setAboutData)}
                             />
                             <div className="flex justify-end">
-                                <LoaderBtn label="Save Changes" variant="green" />
+                                <LoaderBtn label="Save Changes" variant="green" load={submit.about} />
                             </div>
                         </div>
                     </form>
@@ -398,82 +453,46 @@ const InfoSettings = ({
                 <hr />
                 <div className="flex flex-col gap-3 w-full">
                     <b>Change Vision, Mission AND Mandate</b>
-                    <form onSubmit={handleVisionMissionMandateSubmit}>
+                    <div>
                         <div className="grid gap-5">
-                            <div className="w-full">
-                              <TextField
-                                label="Functional Organizational Chart"
-                                type="file"
-                              />
-                            </div>
-                            <TextArea 
-                                label="Mission" 
-                                plc="Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae excepturi dolore amet, expedita repudiandae ducimus blanditiis quaerat voluptatem voluptates libero earum accusamus, maxime sunt nihil atque ipsum modi quis placeat." 
-                                rows={10} 
-                                name='mission'
-                                onChange={(e) => change(e, setInfoData)}
-                                val={infoData.mission}
-                            />
-                            <TextArea 
-                                label="Mandate" 
-                                plc="Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae excepturi dolore amet, expedita repudiandae ducimus blanditiis quaerat voluptatem voluptates libero earum accusamus, maxime sunt nihil atque ipsum modi quis placeat." 
-                                rows={10} 
-                                name='mandate'
-                                onChange={(e) => change(e, setInfoData)}
-                                val={infoData.mandate}
-                            />
-                            <div className="flex justify-end">
-                                <LoaderBtn label="Save Changes" variant="green" />
-                            </div>
+                            <form onSubmit={(e) => handleSubmit('vision', e)} className="w-full flex gap-5 items-end">
+                              <div className="w-full">
+                                <TextField
+                                  label="Vision"
+                                  type="file"
+                                  name='vision'
+                                />
+                              </div>
+                              <div className="flex-shrink-0">
+                                <LoaderBtn label="Save Changes" variant="green" load={submit.vision} />
+                              </div>
+                            </form>
+                            <form onSubmit={(e) => handleSubmit('mission', e)} className="w-full flex gap-5 items-end">
+                              <div className="w-full">
+                                <TextField
+                                  label="Mission"
+                                  type="file"
+                                  name='mission'
+                                />
+                              </div>
+                              <div className="flex-shrink-0">
+                                <LoaderBtn label="Save Changes" variant="green" load={submit.mission} />
+                              </div>
+                            </form>
+                            <form onSubmit={(e) => handleSubmit('mandate', e)} className="w-full flex gap-5 items-end">
+                              <div className="w-full">
+                                <TextField
+                                  label="Mandate"
+                                  type="file"
+                                  name='mandate'
+                                />
+                              </div>
+                              <div className="flex-shrink-0">
+                                <LoaderBtn label="Save Changes" variant="green" load={submit.mandate} />
+                              </div>
+                            </form>
                         </div>
-                    </form>
-                </div>
-                <hr />
-                <div className="flex flex-col gap-3 w-full">
-                    <b>Change Contact</b>
-                    <form onSubmit={handleContactSubmit}>
-                      <div className="grid gap-5">
-                        <InputList
-                          placeholder={['Contact Title', 'Contact Info', 'U.R.L (If Any)']}
-                          mode='triple'
-                          addBtnLabel="Add Contact"
-                          required={true}
-                        />
-                        <div className="flex justify-end">
-                            <LoaderBtn label="Save Changes" variant="green" />
-                        </div>
-                      </div>
-                    </form>
-                </div>
-                <hr />
-                <div className="flex flex-col gap-3 w-full">
-                    <b>Change Organizational Chart</b>
-                    <form onSubmit={handleFunctionalOrgChartSubmit}>
-                      <div className="flex gap-5">
-                        <div className="w-full">
-                          <TextField
-                            label="Functional Organizational Chart"
-                            type="file"
-                          />
-                        </div>
-                        <div className="flex items-end flex-shrink-0">
-                          <LoaderBtn label="Save Changes" variant="green" />
-                        </div>
-                      </div>
-                    </form>
-                    <form onSubmit={handleMemberOrgChartSubmit}>
-                      <div className="flex gap-5">
-                        <div className="w-full">
-                          <TextField
-                            label="Member Organizational Chart"
-                            type="file"
-                          />
-                        </div>
-                        <div className="flex items-end flex-shrink-0">
-                            <LoaderBtn label="Save Changes" variant="green" />
-                        </div>
-                      </div>
-                    </form>
+                    </div>
                 </div>
             </div>
         </Section>

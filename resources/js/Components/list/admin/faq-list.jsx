@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Pencil, Trash2 } from "lucide-react";
 import QRCode from "../../other/qr-code";
+import { APICall } from "@/helpers/api-caller";
+import { useConfirm } from "@/context-provider/confirmation-context";
+import { useToast } from "@/context-provider/output-toast-context";
+import ListContext from "@/context-provider/list-context";
 
 const FAQList = ({ list = [] }) => {
   return (
@@ -15,6 +19,37 @@ const FAQList = ({ list = [] }) => {
 
 const Row = ({ data, i }) => {
   const [open, setOpen] = useState(false);
+
+  const { showConfirm } = useConfirm()
+  const { showToast } = useToast()
+  const { setter } = useContext(ListContext)
+
+
+  const handleDelete = () => {
+    showConfirm({
+      title: 'Delete Question',
+      message: `The Selected Question Will Be Deleted. Are You Sure You Want To Delete It?`,
+      onProceed: ({done, setLoading}) => {
+        setLoading(true)
+        new APICall({
+          link: '/faqs/delete',
+          method: 'POST',
+          data: { id: data.id },
+          setter: (e) => setter(e.list),
+          onSuccess: () => {
+            showToast(`Selected Question Has Been Deleted Successfully`, 'success')
+            setLoading(false)
+            done()
+          },
+          onError: () => {
+            showToast('There Was An Error While Deleting Selected Question', 'error')
+            setLoading(false)
+            done()
+          },
+        }).fetch()
+      }
+    })
+  }
 
   return (
     <div className="border border-gray-200 rounded-xl bg-white overflow-hidden">
@@ -56,7 +91,7 @@ const Row = ({ data, i }) => {
           <button className="p-1.5 rounded-md hover:bg-blue-50 text-blue-600">
             <Pencil className="w-4 h-4" />
           </button>
-          <button className="p-1.5 rounded-md hover:bg-red-50 text-red-600">
+          <button onClick={handleDelete} className="p-1.5 rounded-md hover:bg-red-50 text-red-600">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>

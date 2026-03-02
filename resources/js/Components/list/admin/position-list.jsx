@@ -1,7 +1,9 @@
 import { useConfirm } from "@/context-provider/confirmation-context";
+import ListContext from "@/context-provider/list-context";
 import { useToast } from "@/context-provider/output-toast-context";
 import { APICall } from "@/helpers/api-caller";
 import { Trash2 } from "lucide-react";
+import { useContext } from "react";
 
 const PositionList = ({ list }) => {
   return (
@@ -40,6 +42,7 @@ const Row = ({ data, i }) => {
 
     const { showToast } = useToast()
     const { showConfirm } = useConfirm()
+    const { setter } = useContext(ListContext)
 
     const handleDelete = (i) => {
         const f = new FormData()
@@ -48,17 +51,24 @@ const Row = ({ data, i }) => {
         showConfirm({
             title: 'Delete ' + data.name,
             message: `All Employees That Are ${data.name} Will Be Deleted. Are You Sure You Want To Delete It?`,
-            onProceed: () => {
+            onProceed: ({ done, setLoading }) => {
+                setLoading(true)
                 new APICall({
                     link: '/settings/position/delete',
+                    method: 'POST',
+                    setter: (e) => setter(e.list),
                     data: f,
                     onSuccess: () => {
                         showToast('Selected Position Has Been Deleted Successfully', 'success')
+                        setLoading(false)
+                        done()
                     },
                     onError: () => {
                         showToast('There Was An Error While Deleting Position', 'error')
+                        setLoading(false)
+                        done()
                     }
-                }).send()
+                }).fetch()
             }
         })
     }

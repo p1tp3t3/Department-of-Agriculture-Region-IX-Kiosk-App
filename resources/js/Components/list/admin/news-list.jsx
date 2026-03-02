@@ -26,43 +26,41 @@ const Card = ({ data }) => {
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition group">
+    <div className="bg-white border  overflow-hidden border-gray-200 rounded-md">
       {/* Header */}
-      <div className="flex justify-between items-start gap-4">
-        <div className="space-y-1">
-          <h3 className="font-semibold text-gray-800 group-hover:text-green-700 transition">
-            {data.title}
-          </h3>
+      <div className="w-full h-[15rem] overflow-hidden">
+        <img src={`/images/news/${data.picture}`} alt="" className="w-full object-cover" />
+      </div>
+      <div className="px-5 py-3">
+        <div className="">
+          <div className="space-y-1">
+            <h3 className="font-semibold text-gray-800">
+              {data.title}
+            </h3>
 
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Calendar className="w-4 h-4" />
-            <span>{data.date}</span>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <Calendar className="w-4 h-4" />
+              <span>{data.created_at}</span>
+            </div>
           </div>
         </div>
 
-        <span
-          className={`px-2.5 py-1 text-xs font-medium rounded-full capitalize ${statusStyles[data.status]}`}
-        >
-          {data.status}
-        </span>
-      </div>
-
-      {/* Description */}
-      {data.description && (
-        <p className="text-sm text-gray-600 mt-2 line-clamp-3">{data.description}</p>
-      )}
-
-      {/* Footer Actions */}
-      <div className="flex justify-end gap-2 mt-4 opacity-0 group-hover:opacity-100 transition">
-        <ActionBtn icon={<Eye />} />
-        <ActionBtn icon={<Pencil />} />
-        <ActionBtn icon={<Trash2 />} danger />
+        {/* Description */}
+        {data.short_description && (
+          <p className="text-sm text-gray-600 mt-2 line-clamp-3">{data.short_description}</p>
+        )}
+        {/* Footer Actions */}
+        <div className="flex justify-end gap-2 mt-4">
+          <ActionBtn onClick={() => window.open(data.url)} icon={<Eye className="w-4 h-4" />} />
+          <ActionBtn icon={<Pencil className="w-4 h-4" />} />
+          <ActionBtn icon={<Trash2 className="w-4 h-4" />} danger />
+        </div>
       </div>
     </div>
   );
 };
 
-const ActionBtn = ({ icon, danger = false }) => {
+const ActionBtn = ({ icon, danger = false, onClick }) => {
   return (
     <button
       className={`p-2 rounded-lg border transition ${
@@ -70,6 +68,7 @@ const ActionBtn = ({ icon, danger = false }) => {
           ? "border-red-200 text-red-600 hover:bg-red-50"
           : "border-gray-200 text-gray-600 hover:bg-gray-100"
       }`}
+      onClick={onClick}
     >
       {icon}
     </button>

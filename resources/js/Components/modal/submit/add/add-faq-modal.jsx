@@ -25,6 +25,7 @@ const AddFAQModal = (props) => {
         const d = new FormData();
 
         /* Required fields */
+        d.append("category", form.get("category"));
         d.append("question", form.get("question"));
         d.append("answer", form.get("answer"));
 
@@ -43,14 +44,18 @@ const AddFAQModal = (props) => {
             setSubmit(true)
             new APICall({
                 link: "/faqs/add",
+                method: 'POST',
                 data: d,
+                setter: (e) => props.setter(e.list),
                 onSuccess: () => {
                     showToast('New FAQ Has Been Created Successfully', 'success')
+                    setSubmit(false)
                 },
                 onError: (err) => {
-                    showToast(err.response?.data , 'success')
+                    showToast(err.response?.data.message , 'error')
+                    setSubmit(false)
                 },
-            }).send();
+            }).fetch();
         }
     };
 
@@ -69,10 +74,10 @@ const AddFAQModal = (props) => {
                             { value: 'general', label: 'General' },
                             { value: 'building', label: 'Building' },
                             { value: 'facilities', label: 'Facilities' },
-                            { value: 'internal service', label: 'Internal Service' },
-                            { value: 'external service', label: 'External Service' },
+                            { value: 'service', label: 'Services' },
                             { value: 'events', label: 'Events' }
                         ]}
+                        name='category'
                     />
                     <TextField
                         label="Question"

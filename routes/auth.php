@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\BuildingController;
+use App\Http\Controllers\Auth\ContactController;
 use App\Http\Controllers\Auth\DepartmentController;
 use App\Http\Controllers\Auth\EmployeeController;
 use App\Http\Controllers\Auth\EventController;
 use App\Http\Controllers\Auth\FaqController;
 use App\Http\Controllers\Auth\FloorDirectoryController;
 use App\Http\Controllers\Auth\NewsAnnouncementsController;
+use App\Http\Controllers\Auth\OrganizationalChartController;
 use App\Http\Controllers\Auth\ServiceController;
 use App\Http\Controllers\Auth\SettingsController;
 use App\Models\User;
@@ -28,7 +30,11 @@ Route::middleware('auth')->group(function() {
         [ 'route' => '/floor-directory/facility/add', 'func' => [FloorDirectoryController::class, 'store_facility'] ],
         [ 'route' => '/floor-directory/facility/update', 'func' => [FloorDirectoryController::class, 'update_facility'] ],
         [ 'route' => '/floor-directory/facility/delete', 'func' => [FloorDirectoryController::class, 'destroy_facility'] ],
-        
+
+        [ 'route' => '/organizational-chart/add', 'func' => [OrganizationalChartController::class, 'store'] ],
+        [ 'route' => '/organizational-chart/update', 'func' => [OrganizationalChartController::class, 'update'] ],
+        [ 'route' => '/organizational-chart/delete', 'func' => [OrganizationalChartController::class, 'destroy'] ],
+
         [ 'route' => '/employee/add', 'func' => [EmployeeController::class, 'store'] ],
         [ 'route' => '/employee/update', 'func' => [EmployeeController::class, 'update'] ],
         [ 'route' => '/employee/delete', 'func' => [EmployeeController::class, 'destroy'] ],
@@ -53,6 +59,10 @@ Route::middleware('auth')->group(function() {
         [ 'route' => '/faqs/add', 'func' => [FaqController::class, 'store'] ],
         [ 'route' => '/faqs/update', 'func' => [FaqController::class, 'update'] ],
         [ 'route' => '/faqs/delete', 'func' => [FaqController::class, 'destroy'] ],
+
+        [ 'route' => '/contact/add', 'func' => [ContactController::class, 'store'] ],
+        [ 'route' => '/contact/update', 'func' => [ContactController::class, 'update'] ],
+        [ 'route' => '/contact/delete', 'func' => [ContactController::class, 'destroy'] ],
 
         [ 'route' => '/settings/account/{type}/update', 'func' => [SettingsController::class, 'update_admin_account'] ],
         [ 'route' => '/settings/position/add', 'func' => [SettingsController::class, 'store_position'] ],

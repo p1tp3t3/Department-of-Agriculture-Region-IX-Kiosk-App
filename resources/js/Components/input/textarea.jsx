@@ -7,6 +7,7 @@ const TextArea = ({
   onChange,
   variant = "light", // "light" | "dark"
   rows = 4,
+  required = true
 }) => {
   const isDark = variant === "dark";
 
@@ -28,6 +29,7 @@ const TextArea = ({
         name={name}
         value={val}
         onChange={onChange}
+        required={required}
         className={`
           w-full px-4 py-3 rounded-lg
           text-sm resize-none

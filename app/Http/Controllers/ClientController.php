@@ -2,11 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Building;
+use App\Models\Contact;
 use App\Models\Employee;
+use App\Models\Event;
 use App\Models\Facility;
 use App\Models\FAQ;
 use App\Models\Floor;
+use App\Models\News;
+use App\Models\OrganizationalChart;
+use App\Models\OrganizationInfo;
+use App\Models\Service;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -17,18 +24,8 @@ class ClientController extends Controller
     public function index() {
         return Inertia::render('client/home', []);
     }
-    public function service_index($type) {
-
-        return Inertia::render('client/service/' . $type, [
-            'type' => $type,
-            'faq_list' => ($type == 'faq' ? FAQ::get_faq() : null)
-        ]);
-    }
-    public function basic_info_index() {
-        return Inertia::render('client/overview/basic-info', []);
-    }
-    public function building_index() { 
-        $buildings = Building::with('floor.facility')->latest('created_at')->get()->map(function($d) {
+    public function dashboard_index() {
+        $buildings = Building::with('floor.facility')->get()->map(function($d) {
             return [
                 'id' => Crypt::encrypt($d->id),
                 'name' => $d->name,
@@ -50,7 +47,46 @@ class ClientController extends Controller
                 })
             ];
         });
-        return Inertia::render('client/overview/building', [
+        $orgInfo = OrganizationInfo::first();
+
+        return Inertia::render('client/dashboard', [
+            'building_list' => $buildings,
+            'org_info' => $orgInfo
+        ]);
+    }
+
+    public function basic_info_index() {
+        $orgInfo = OrganizationInfo::first();
+
+        return Inertia::render('client/basic-info', [
+            'org_info' => $orgInfo
+        ]);
+    }
+    public function building_index() { 
+        $buildings = Building::with('floor.facility')->latest('created_at')->get()->map(function($d) {
+            return [
+                'id' => Crypt::encrypt($d->id),
+                'name' => $d->name,
+                'picture' => $d->picture,
+                'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
+                'floor_count' => Floor::where('building_id', $d->id)->count(),
+                'floor' => $d->floor->map(function($f) {
+                    return [
+                        'id' => Crypt::encrypt($f->id),
+                        'name' => $f->name,
+                        'floor_plan' => $f->floor_plan,
+                        'count' => Facility::where('floor_id', $f->id)->count(),
+                        'facility' => $f->facility->map(function($g) {
+                            return [
+                                'id' => Crypt::encrypt($g->id),
+                                'name' => $g->name
+                            ];
+                        })
+                    ];
+                })
+            ];
+        });
+        return Inertia::render('client/building', [
             'building_list' => $buildings
         ]);
     }
@@ -73,16 +109,20 @@ class ClientController extends Controller
         });
 
 
-        return Inertia::render('client/overview/floor-directory', [
+        return Inertia::render('client/floor-directory', [
             'building' => $building[0],
         ]);
     }
     public function facility_index($b_id, $f_id) {
         $buildingId = Crypt::decrypt($b_id);
         $facilityId = Crypt::decrypt($f_id);
-        $facility = Facility::with('employee.position', 'employee.department')->where('id', $facilityId)->get()->map(function($d) {
+        $facility = Facility::with('employee.position', 'building', 'floor', 'service', 'employee.department')->where('id', $facilityId)->get()->map(function($d) {
             return [
                 'name' => $d->name,
+                'building_name' => $d->building->name,
+                'floor_name' => $d->floor->name,
+                'picture' => $d->picture,
+                'description' => $d->description,
                 'employees' => $d->employee->map(function ($e) {
                     return [
                         'id_number' => $e->id_number,
@@ -95,19 +135,35 @@ class ClientController extends Controller
                         'department' => $e->department->name,
                         'department_id' => $e->department->id,
                     ];     
-                })
+                }),
+                'services' => $d->service
             ];
         });
 
-        return Inertia::render('client/overview/facility', [
+        return Inertia::render('client/facility', [
             'facility' => $facility[0]
         ]);
     }
-    public function external_service_index() {
-        return Inertia::render('client/overview/external-service', []);
+    public function service_index() {
+        $departments = Facility::all(['id', 'name']);
+        $services = Service::with('facility')->get()->map(fn($d) => [
+            'id' => $d->id,
+            'name' => $d->name,
+            'department' => $d->facility->name,
+            'description' => $d->description,
+            'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
+        ]);
+        return Inertia::render('client/service', [
+            'department_list' => $departments,
+            'service_list' => $services
+        ]);
     }
     public function organizational_chart_index() {
-        return Inertia::render('client/overview/organizational-chart', []);
+        $orgCharts = OrganizationalChart::latest('created_at')->get();
+
+        return Inertia::render('client/organizational-chart', [
+            'org_chart_list' => $orgCharts
+        ]);
     }
     public function employees_index() {
         $employees = Employee::with(['position', 'department'])
@@ -126,31 +182,66 @@ class ClientController extends Controller
                                      'department_id' => $d->department->id,
                                  ];     
                              });
-        $departments = Facility::where('is_department', 1)
-                               ->get()
+        $departments = Facility::get()
                                ->map(function ($d) {
                                     return [
                                         'id' => $d->id,
                                         'name' => $d->name
                                     ];
                                });
-        return Inertia::render('client/overview/employees', [
+        return Inertia::render('client/employees', [
             'employee_list' => $employees,
             'department_list' => $departments
         ]);
     }
     public function news_announcement_index() {
-        return Inertia::render('client/overview/news-announcement', []);
+        $news = News::latest('created_at')->get()->map(fn($d) => [
+            'id' => $d->id,
+            'title' => $d->title,
+            'picture' => $d->picture,
+            'short_description' => $d->short_description,
+            'url' => $d->url,
+            'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
+        ]);
+        $announcements = Announcement::latest('created_at')->get()->map(fn($d) => [
+            'title' => $d->title,
+            'description' => $d->description,
+            'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
+        ]);
+
+        return Inertia::render('client/news-announcement', [
+            'news_list' => $news,
+            'announcement_list' => $announcements,
+        ]);
     }
     public function event_index() {
-        return Inertia::render('client/overview/event', []);
+        $events = Event::latest('date_time_start')->get()->map(function ($d, $i) {
+            return [
+                'title'       => $d->title,
+                'date_start'  => Carbon::parse($d->date_time_start)->format('M d, Y'),
+                'time_start'  => Carbon::parse($d->date_time_start)->format('h:i A'),
+                'date_end'    => Carbon::parse($d->date_time_end)->format('M d, Y'),
+                'time_end'    => Carbon::parse($d->date_time_end)->format('h:i A'),
+                'content'     => $d->content,
+                'latest'      => $i === 0, // true only for the first (newest) event
+            ];
+        });
+
+
+        return Inertia::render('client/event', [
+            'event_list' => $events
+        ]);
     }
     public function faq_index() {
-        return Inertia::render('client/overview/faq', [
+        return Inertia::render('client/faq', [
             'faq_list' => FAQ::get_faq()
         ]);
     }
     public function contact_index() {
-        return Inertia::render('client/overview/contact', []);
+        $contacts = Contact::get();
+
+        return Inertia::render('client/contact', [
+            'contact_list' => $contacts
+        ]);
     }
 }

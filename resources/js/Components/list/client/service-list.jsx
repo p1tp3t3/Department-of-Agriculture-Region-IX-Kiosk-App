@@ -3,17 +3,7 @@ import { motion } from "framer-motion";
 import { ChevronRight, ClipboardList } from "lucide-react";
 import { useContext } from "react";
 
-const ServiceList = ({ list = [
-  {
-    name: "Soil Testing Service",
-    description: "Free soil analysis for farmers"
-  },
-  {
-    name: "Seed Distribution",
-    description: "Certified seeds for registered farmers"
-  }
-]
- }) => {
+const ServiceList = ({ list = [] }) => {
   return (
     <div className="w-full">
 
@@ -65,7 +55,7 @@ const ServiceRow = ({ service }) => {
       hover:border-green-600
       hover:shadow-md
     "
-    onClick={() => viewInfo(true)}
+    onClick={() => viewInfo(service.id)}
   >
     {/* LEFT */}
     <div className="flex items-center gap-5 min-w-0">
@@ -83,6 +73,10 @@ const ServiceRow = ({ service }) => {
         <h3 className="text-[clamp(1.2rem,2vw,1.6rem)] font-semibold text-gray-800 truncate">
           {service.name}
         </h3>
+        {service.department &&
+        <p className="text-gray-500 text-[clamp(0.95rem,1.6vw,1.2rem)] line-clamp-1">
+          {service.department}
+        </p>}
         {service.description && (
           <p className="text-gray-500 text-[clamp(0.95rem,1.6vw,1.2rem)] line-clamp-1">
             {service.description}
@@ -96,4 +90,3 @@ const ServiceRow = ({ service }) => {
   </motion.div>
 )
 };
-

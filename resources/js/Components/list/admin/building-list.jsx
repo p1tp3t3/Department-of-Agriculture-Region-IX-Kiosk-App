@@ -6,6 +6,7 @@ import {
   Plus,
   Check,
   X,
+  Loader2,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useContext, useState } from "react";
@@ -14,6 +15,7 @@ import { useToast } from "@/context-provider/output-toast-context";
 import { useConfirm } from "@/context-provider/confirmation-context";
 import { Link } from "@inertiajs/react";
 import TextField from "../../input/textfield";
+import { APICall } from "@/helpers/api-caller";
 
 const listVariants = {
   hidden: { opacity: 0 },
@@ -35,24 +37,25 @@ const BuildingList = ({ list = [] }) => {
     >
       {list.map((e) => (
         <div>
-            <Card key={e.id} data={e} />
+            <Card key={e.id} data={e} building_id={e.id} />
         </div>
       ))}
     </motion.div>
   );
 };
 
-const Card = ({ data }) => {
+const Card = ({ data, building_id }) => {
   const { setter } = useContext(ListContext);
   const { showToast } = useToast();
   const { showConfirm } = useConfirm();
 
   const [addingFloor, setAddingFloor] = useState(false);
+  const [floor_list, setFloorList] = useState(data.floor)
   const [editingFloorId, setEditingFloorId] = useState(null);
+  const [submit, setSubmit] = useState(false)
 
   const [floorForm, setFloorForm] = useState({
     name: "",
-    file: null,
   });
 
   /* ---------- Actions ---------- */
@@ -72,10 +75,12 @@ const Card = ({ data }) => {
   const cancelAction = () => {
     setAddingFloor(false);
     setEditingFloorId(null);
-    setFloorForm({ name: "", file: null });
+    setFloorForm({ name: "" });
+    setSubmit(false)
   };
 
-  const saveFloor = () => {
+  const saveFloor = (e) => {
+    e.preventDefault()
     if (!floorForm.name) {
       showToast("Floor name is required", "error");
       return;
@@ -83,30 +88,81 @@ const Card = ({ data }) => {
 
     const formData = new FormData();
     formData.append("name", floorForm.name);
-    if (floorForm.file) {
-      formData.append("floor_plan", floorForm.file);
-    }
+    formData.append('building_id', building_id)
 
+    if (submit) return
     // 🔌 API HERE
-    console.log(
-      editingFloorId ? "Updating Floor" : "Creating Floor",
-      formData
-    );
-
-    showToast("Floor saved successfully", "success");
-    cancelAction();
+    setSubmit(true)
+    new APICall({
+      link:  `/floor-directory/${editingFloorId ? 'update' : 'add'}`,
+      method: 'POST',
+      data: formData,
+      setter: (e) => setFloorList(e.list),
+      onSuccess: () => {
+        showToast("Floor saved successfully", "success");
+        cancelAction();
+      },
+      onError: () => {
+        showToast("Floor saved successfully", "error");
+        cancelAction();
+      }
+    }).fetch()
   };
 
   const deleteBuilding = () => {
     showConfirm({
       title: `Delete ${data.name}`,
       message:
-        "All floors and linked employees will be deleted. Are you sure?",
-      onProceed: () => {
-        console.log("Delete building", data.id);
+        "All floors and linked employees together with services will be deleted. Are you sure?",
+      onProceed: ({ done, setLoading }) => {
+        setLoading(true)
+        new APICall({
+          link: '/building/delete',
+          method: 'POST',
+          data: { id: data.id },
+          setter: (e) => setter(e.list),
+          onSuccess: () => {
+            showToast('Selected Building Has Been Deleted Successfully', 'success')
+            setLoading(false)
+            done()
+          },
+          onError: () => {
+            showToast('There Was An Error While Deleting Selected Building', 'error')
+            setLoading(false)
+            done()
+          }
+        }).fetch()
       },
     });
   };
+  
+  const deleteFloor = (floorId, name) => {
+    showConfirm({
+      title: `Delete ${name} In ${data.name}`,
+      message:
+        "All linked employees and services will be deleted. Are you sure?",
+      onProceed: ({ done, setLoading }) => {
+        setLoading(true)
+        console.log('send')
+        new APICall({
+          link: '/floor-directory/delete',
+          method: 'POST',
+          data: { id: floorId, building_id: building_id },
+          setter: (e) => setFloorList(e.list),
+          onSuccess: () => {
+            showToast('Selected Floor Has Been Deleted Successfully', 'success')
+            setLoading(false)
+            done()
+          },
+          onError: () => {
+            showToast('There Was An Error While Deleting Selected Floor', 'error')
+            setLoading(false)
+            done()
+          }
+        }).fetch()
+      },
+    });
+  }
 
   return (
     <motion.div
@@ -128,7 +184,7 @@ const Card = ({ data }) => {
       </div>
 
       {/* Icon */}
-      <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+      <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
         <Building2 className="w-6 h-6 text-green-600" />
       </div>
 
@@ -141,7 +197,7 @@ const Card = ({ data }) => {
 
         {/* Add / Edit Form */}
         {(addingFloor || editingFloorId) && (
-          <div className="p-3 border rounded-lg bg-gray-50 grid gap-2">
+          <form className="p-3 border rounded-lg bg-gray-50 grid gap-2" onSubmit={saveFloor}>
             <TextField
                 plc='Floor Name'
                 val={floorForm.name}
@@ -149,16 +205,6 @@ const Card = ({ data }) => {
                     setFloorForm({ ...floorForm, name: e.target.value })
                 }
                 label="Floor Name"
-            />
-            <TextField
-                onChange={(e) =>
-                    setFloorForm({
-                    ...floorForm,
-                    file: e.target.files?.[0],
-                })
-              }
-                label="Floor Plan"
-                type="file"
             />
             <div className="flex justify-end gap-2">
               <button
@@ -169,14 +215,18 @@ const Card = ({ data }) => {
                 Cancel
               </button>
               <button
-                type="button"
-                onClick={saveFloor}
-                className="px-3 py-1 text-sm bg-green-600 text-white rounded-md"
+                type="submit"
+                disabled={submit}
+                aria-busy={submit}
+                aria-disabled={submit}
+                className={`transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed px-3 py-1 text-sm bg-green-600 text-white rounded-md flex items-center gap-1`}
               >
-                Save
+                {submit
+                ? <><Loader2 className="w-4 h-4 animate-spin" /> Please Wait...</>
+                : 'Save'}
               </button>
             </div>
-          </div>
+          </form>
         )}
 
         {/* Floors */}
@@ -192,7 +242,7 @@ const Card = ({ data }) => {
             </button>
           </div>
 
-          {data.floor.map((f) => (
+          {floor_list.map((f) => (
             <div key={f.id} className="flex gap-2 items-center">
               <Link
                 href={`/building/${data.id}/floor-directory/${f.id}`}
@@ -233,7 +283,9 @@ const Card = ({ data }) => {
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
-                    <button className="p-2 border rounded-md">
+                    <button 
+                      onClick={() => deleteFloor(f.id, f.name)}
+                      className="p-2 border rounded-md">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </>

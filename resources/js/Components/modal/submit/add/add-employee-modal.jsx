@@ -48,11 +48,13 @@ const AddEmployeeModal = (props) => {
             setSubmit(true)
             new APICall({
                 link: '/employee/add',
+                method: 'POST',
                 data: formData,
+                setter: (e) => props.setter(e.list),
                 onSuccess: success,
                 onError: error,
             })
-            .send()
+            .fetch()
         }
     }
 

@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Inertia\Inertia;
 
 class FloorDirectoryController extends Controller
@@ -29,24 +30,53 @@ class FloorDirectoryController extends Controller
             'building' => self::get_building()->map(function($d) {
                 return [ 'id' => $d->id, 'name' => $d->name ];
             }),
-            'floor' => self::get_floor()->map(function($d) {
+            'floor' => Floor::with(['building', 'facility'])->where('id', $floorId)->get()->map(function($d) {
                 return [ 'id' => $d->id, 'name' => $d->name, 'building' => $d->building_id ];
             }),
             'building_floor' => Floor::where('building_id', $buildingId)->get(['id', 'name']),
             'facility' => self::get_facility($buildingId, $floorId)->map(function ($d) {
-                return [ 'name' => $d->name, 'building' => $d->building->name, 'floor' => $d->floor->name, 'description' => $d->description, 'count' => sizeof($d->employee) ];
+                return [ 'name' => $d->name, 'picture' => $d->picture, 'building' => $d->building->name, 'floor' => $d->floor->name, 'description' => $d->description, 'count' => sizeof($d->employee) ];
             })
         ]);
     }
+
+    public function store(Request $request) {
+        DB::beginTransaction();
+        try {
+            $name = ucwords($request->name);
+            $buildingId = Crypt::decrypt($request->building_id);
+
+            // Create floor first
+            Floor::insert([
+                'name' => $name,
+                'building_id' => $buildingId,
+            ]);
+            DB::commit();
+            return response()->json([
+                'message' =>'New Floor Has Been Successfully Created',
+                'list' => self::get_floor($buildingId)
+            ]);
+        }catch(Exception $x) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'There Was An Error In Creating New Floor',
+                'error' => $x->getMessage()
+            ], 400);
+        }
+    }
+
     public function store_facility(Request $request) {
         DB::beginTransaction();
         try {
             $name = ucwords($request->name);
             $building = $request->building_id;
             $floor = $request->floor_id;
-            $department = $request->boolean('is_department') ? 1 : 0;
+
             $picture = $request->file('picture');
-            $picFileName = $picture->getClientOriginalName();
+            $orgChartPicture = $request->file('org_chart_picture');
+            $picFileName = "facility_" . uniqid() . '.' . $picture->getClientOriginalExtension();
+            $orgChartPicFileName = "org_chart_facility_" . uniqid() . '.' . $orgChartPicture->getClientOriginalExtension();
+            
             $description = $request->description;
 
             $request->validate([
@@ -54,15 +84,17 @@ class FloorDirectoryController extends Controller
                 'building_id' => 'required|numeric',
                 'floor_id' => 'required|numeric',
                 'picture' => 'required',
+                'org_chart_picture' => 'required',
             ]);
 
             File::put(public_path("images/facility/{$picFileName}"), $picture->getContent());
+            File::put(public_path("images/org-chart/{$orgChartPicFileName}"), $orgChartPicture->getContent());
             Facility::create([
                 'name' => $name,
                 'building_id' => $building,
                 'floor_id' => $floor,
-                'is_department' => $department,
-                'picture' => $picture->getClientOriginalName(),
+                'picture' => $picFileName,
+                'org_chart_picture' => $orgChartPicFileName,
                 'description' => $description
             ]);
 
@@ -71,54 +103,43 @@ class FloorDirectoryController extends Controller
         }catch(Exception $x) {
             DB::rollBack();
             File::delete(public_path("images/facility/{$picFileName}"));
+            File::delete(public_path("images/org-chart/{$orgChartPicFileName}"));
             return response()->json('There Was An Error In Creating New Facility', 400);
         }
     }
-    public function store(Request $request) {
+
+    public function update(Request $request) {
         DB::beginTransaction();
         try {
             $name = ucwords($request->name);
-            $buildingId = $request->building_id;
-            $floorPlan = $request->file('floor_plan');
 
             // Create floor first
-            $floor = Floor::create([
+            Floor::where('id', Crypt::decrypt($request->id))->update([
                 'name' => $name,
-                'building_id' => $buildingId,
-                'floor_plan' => null,
             ]);
-
-            // Handle file upload (if exists)
-            if ($floorPlan) {
-                $extension = $floorPlan->getClientOriginalExtension();
-                $fileName = "floor-{$buildingId}-{$floor->id}.{$extension}";
-                $path = public_path("images/floor");
-
-                // Ensure directory exists
-                if (!File::exists($path)) {
-                    File::makeDirectory($path, 0755, true);
-                }
-
-                $floorPlan->move($path, $fileName);
-
-                // Update floor with file name
-                $floor->update([
-                    'floor_plan' => $fileName,
-                ]);
-            }
             DB::commit();
-            return response()->json('New Facility Has Been Successfully Created');
+            return response()->json('Selected Floor Has Been Successfully Updated');
         }catch(Exception $x) {
             DB::rollBack();
-            return response()->json('There Was An Error In Creating New Facility', 400);
+            return response()->json('There Was An Error In Updating Selected Facility', 400);
         }
     }
 
     public function update_facility(Request $request) {
 
     }
-    public function update(Request $request) {
 
+    public function destroy(Request $request) {
+        $buildingId = Crypt::decrypt($request->building_id);
+        $floorId = Crypt::decrypt($request->id);
+
+        self::delete_employee_profile($floorId, 'department.floor');
+        self::delete_facility_picture($floorId, 'floor');
+        Floor::where('id', $floorId)->delete();
+        return response()->json([
+            'message' => 'Selected Floor Deleted Successfully',
+            'list' => self::get_floor($buildingId)
+        ]);
     }
 
     public function destroy_facility(Request $request) {
@@ -127,42 +148,73 @@ class FloorDirectoryController extends Controller
         self::delete_employee_profile($request->id, 'facility');
         File::delete(public_path("images/facility/{$facility->first()->picture}"));
         $facility->delete();
-        return response()->json('Selected Facility Deleted Successfully');
+        return response()->json([
+            'message' => 'Selected Facility Deleted Successfully',
+            'list' => []
+        ]);
     }
-    public function destroy(Request $request) {
-
-    }
-
     
     private function delete_facility_picture($id, $relation) {
         $facility = Facility::with($relation)
                              ->whereHas($relation, function($q) use($id) {
                                 $q->where('id', $id);
-                             })->get()->map(function($d) {
-                                return [ 'picture' => $d->picture ];
-                            });
+                             })->get(['picture'])
+                            ->toArray();
 
         foreach($facility as $p)
             File::delete(public_path("images/facility/{$p['picture']}"));
     }
+
     private function delete_employee_profile($id, $relation) {
         $employees = Employee::with($relation)
                              ->whereHas($relation, function($q) use($id) {
                                 $q->where('id', $id);
-                             })->get()->map(function($d) {
-                                return [ 'profile_picture' => $d->profile_picture ];
-                            });
+                             })->get(['profile_picture'])
+                             ->toArray();
 
         foreach($employees as $p)
             File::delete(public_path("images/profile-pic/{$p['profile_picture']}"));
     }
 
+    public function generate_facility_picture() {
+        $key = 'tXInTzEb1j3w0U1sEosQn6vWS7wfFmW53IihHaZ2jL2GkNYpKDKRZqKf'; // safer than hardcoding
 
+        $api = Http::withoutVerifying()
+            ->withHeaders(['Authorization' => $key])
+            ->get('https://api.pexels.com/v1/search', [
+                'query' => "picture of a company's department",
+                'per_page' => 15,
+                'page' => 1
+            ])
+            ->throw()
+            ->json();
+
+        $photo = $api['photos'][random_int(0, 14)] ?? null;
+
+        if (!$photo) {
+            return response()->json(['message' => 'No photo found'], 404);
+        }
+
+        $imageUrl = $photo['src']['original'];
+
+        $folderPath = public_path('images/facility');
+        if (!File::exists($folderPath)) {
+            File::makeDirectory($folderPath, 0755, true);
+        }
+
+        $fileName = 'facility_' . uniqid() . '.jpg';
+        $fullPath = $folderPath . DIRECTORY_SEPARATOR . $fileName;
+
+        // ✅ Correct usage: sink() BEFORE get()
+        Http::withoutVerifying()
+            ->sink($fullPath)
+            ->get($imageUrl)
+            ->throw();
+
+        return $fileName;
+    }
     public function get_building() {
         return Building::get();
-    }
-    public function get_floor() {
-        return Floor::latest('id')->get();
     }
     public function get_facility($b_id, $f_id) {
         return Facility::with(['building', 'floor', 'employee'])
@@ -175,6 +227,22 @@ class FloorDirectoryController extends Controller
                        ->latest('created_at')->get();
     }
     public function get_department() {
-        return Facility::where('is_department', 1)->latest('created_at')->get();
+        return Facility::latest('created_at')->get();
+    }
+    public function get_floor($f_id) {
+        return Floor::with(['building', 'facility'])->where('id', Crypt::decrypt($f_id))->get()->map(function($f) {
+            return [
+                'id' => Crypt::encrypt($f->id),
+                'name' => $f->name,
+                'count' => Facility::where('floor_id', $f->id)->count(),
+                'building' => $f->building,
+                'facility' => $f->facility->map(function($e) {
+                    return [
+                        'id' => Crypt::encrypt($e->id),
+                        'name' => $e->name
+                    ];
+                })
+            ];
+        })[0];
     }
 }

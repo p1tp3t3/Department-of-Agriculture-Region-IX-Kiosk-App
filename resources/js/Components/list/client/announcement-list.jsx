@@ -29,7 +29,7 @@ const AnnouncementList = ({ list = mockAnnouncements }) => {
 
                         <div className="flex items-center gap-2 mt-4 text-sm ">
                             <Calendar className="w-4 h-4" />
-                            {latest.date}
+                            {latest.created_at}
                         </div>
                     </div>
                 </div>
@@ -67,7 +67,7 @@ const Row = ({ data }) => {
 
                 <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
                     <Calendar className="w-3 h-3" />
-                    {data.date}
+                    {data.created_at}
                 </div>
             </div>
         </div>

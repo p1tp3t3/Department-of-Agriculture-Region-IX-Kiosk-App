@@ -19,7 +19,7 @@ const BuildingCard = ({ data }) => {
       {/* IMAGE HEADER */}
       <div className="relative h-[22rem]">
         <img
-          src={data.image}
+          src={`/images/building/${data.picture}`}
           alt={data.name}
           className="w-full h-full object-cover"
         />

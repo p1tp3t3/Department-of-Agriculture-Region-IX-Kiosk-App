@@ -5,21 +5,75 @@ import {
   Users,
   Newspaper,
   Calendar,
-  CircleQuestionMark
+  CircleQuestionMark,
+  Box,
+  UserSquareIcon,
+  Contact
 } from "lucide-react";
 
-const DashBoard = () => {
+const DashBoard = (props) => {
+  const QuantityCardList = [
+    {
+      icon: <Building2 className="w-5 h-5" />,
+      label: "Total Buildings",
+      count: props.buildings,
+      route: "/building",
+    },
+    {
+      icon: <Users className="w-5 h-5" />,
+      label: "Total Employees",
+      count: props.employees,
+      route: "/employee",
+    },
+    {
+      icon: <UserSquareIcon className="w-5 h-5" />,
+      label: "Total Organizational Charts",
+      count: props.org_charts,
+      route: "organizational-chart",
+    },
+    {
+      icon: <Box className="w-5 h-5" />,
+      label: "Total Services",
+      count: props.services,
+      route: "/service",
+    },
+    {
+      icon: <Newspaper className="w-5 h-5" />,
+      label: "Total News & Announcements",
+      count: props.news_announcements,
+      route: "/news-and-announcements",
+    },
+    {
+      icon: <Calendar className="w-5 h-5" />,
+      label: "Total Events",
+      count: props.events,
+      route: "/events",
+    },
+    {
+      icon: <CircleQuestionMark className="w-5 h-5" />,
+      label: "Total FAQs",
+      count: props.faqs,
+      route: "/faqs",
+    },
+    {
+      icon: <Contact className="w-5 h-5" />,
+      label: "Total Contacts",
+      count: props.contacts,
+      route: "/contacts",
+    },
+  ];
+
+
   return (
     <AuthLayout>
       <div className="grid gap-6">
         <div>
-          <h1 className="text-[2em] font-semibold">Overview</h1>
+          <h1 className="text-[1.5em] font-semibold">Overview</h1>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           {QuantityCardList.map((item, index) => (
-            <div>
+            <div key={index}>
                 <QuantityCard
-                    key={index}
                     icon={item.icon}
                     label={item.label}
                     count={item.count}
@@ -33,37 +87,6 @@ const DashBoard = () => {
   );
 };
 
-const QuantityCardList = [
-  {
-    icon: <Users className="w-5 h-5" />,
-    label: "Total Employees",
-    count: 128,
-    route: "/employee",
-  },
-  {
-    icon: <Building2 className="w-5 h-5" />,
-    label: "Total Departments",
-    count: 12,
-    route: "/department",
-  },
-  {
-    icon: <Newspaper className="w-5 h-5" />,
-    label: "Total News & Announcements",
-    count: 24,
-    route: "/news-and-announcements",
-  },
-  {
-    icon: <Calendar className="w-5 h-5" />,
-    label: "Total Events",
-    count: 8,
-    route: "/events",
-  },
-  {
-    icon: <CircleQuestionMark className="w-5 h-5" />,
-    label: "Total FAQs",
-    count: 8,
-    route: "/faqs",
-  },
-];
+
 
 export default DashBoard;

@@ -10,7 +10,6 @@ const AddFacilityModal = (props) => {
 
     const [data, setData] = useState({
             name: '',
-            is_department: '',
             building_id: props.building_id,
             floor_id: props.floor_id,
             picture: '',
@@ -69,17 +68,6 @@ const AddFacilityModal = (props) => {
                             val={data.name}
                             onChange={handleChange}
                         />
-
-                        <div className="flex items-center gap-3 text-sm whitespace-nowrap">
-                            <input
-                                type="checkbox"
-                                id="is_department"
-                                name="is_department"
-                                checked={data.is_department}
-                                onChange={handleChange}
-                            />
-                            <label htmlFor="is_department">Is Department</label>
-                        </div>
                         <TextField
                             label="Facility Picture"
                             type="file"

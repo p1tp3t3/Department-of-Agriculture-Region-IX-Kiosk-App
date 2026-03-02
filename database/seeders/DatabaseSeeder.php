@@ -2,12 +2,18 @@
 
 namespace Database\Seeders;
 
+use App\Models\Announcement;
+use App\Models\Employee;
+use App\Models\Facility;
+use App\Models\FAQ;
+use App\Models\News;
 use App\Models\Position;
+use App\Models\Service;
+use App\Models\URL;
 use App\Models\User;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -39,10 +45,29 @@ class DatabaseSeeder extends Seeder
             'Director',
             'Assistant Director',
         ];
+        /*
         foreach($positions as $p) {
             Position::create([ 'name' => $p ]);
         }
         #User::factory(1)->create();
-
+        */
+        #Facility::factory(25)->create();
+        #Employee::factory(40)->create();
+        #Service::factory(35)->create();
+        #News::factory(10)->create();
+        #Announcement::factory(20)->create();
+        /*
+        FAQ::factory(20)->create()->each(function($f) {
+            $urlCount = random_int(0, 5);
+            $a = 0;
+            while($a < $urlCount) {
+                URL::create([
+                    'faq_id' => $f->id,
+                    'name'   => fake()->sentence(5),
+                    'url'    => fake()->url(),
+                ]);
+                $a++;
+            }
+        });*/
     }
 }

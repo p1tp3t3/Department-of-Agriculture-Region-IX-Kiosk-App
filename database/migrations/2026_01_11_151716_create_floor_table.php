@@ -18,7 +18,6 @@ return new class extends Migration
                   ->cascadeOnDelete()
                   ->cascadeOnUpdate();
             $table->string('name');
-            $table->text('floor_plan');
         });
     }
 
