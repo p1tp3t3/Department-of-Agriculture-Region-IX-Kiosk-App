@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('organization_info', function (Blueprint $table) {
             $table->id();
             $table->text('about');
-            $table->text('vision_picture');
-            $table->text('mission_picture');
-            $table->text('mandate_picture');
+            $table->text('vision');
+            $table->text('mission');
+            $table->text('mandate');
             $table->timestamps();
         });
     }

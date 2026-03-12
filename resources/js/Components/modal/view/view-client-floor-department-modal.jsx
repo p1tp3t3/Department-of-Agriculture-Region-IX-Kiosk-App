@@ -25,6 +25,7 @@ const ViewClientFloorDepartmentModal = (props) => {
             onClose={props.onClose}
             modaClassName="w-[40rem]"
             title="Floor Directory"
+            enableOverflowControl={false}
         >
             <div className="w-full">
                 {!data ? (
@@ -39,17 +40,17 @@ const ViewClientFloorDepartmentModal = (props) => {
                                 <Building2 className="w-6 h-6 text-green-700" />
                                 <div>
                                     <h2 className="text-xl font-semibold text-slate-800">
-                                        {data?.building.name} Name
+                                        {data[0]?.building?.name}
                                     </h2>
                                     <div className="flex items-center gap-2 text-slate-600 text-sm mt-1">
                                         <Layers className="w-4 h-4" />
-                                        {data?.name}
+                                        {data[0]?.name}
                                     </div>
                                 </div>
                             </div>
                         </div>
                         {/* Facility List */}
-                        <FacilityList list={data?.facility} buildingId={data?.id} />
+                        <FacilityList list={data[0]?.facility} buildingId={data[0]?.id} />
                     </div>
                 )}
             </div>
@@ -60,11 +61,7 @@ const ViewClientFloorDepartmentModal = (props) => {
 /* ================= FACILITY LIST ================= */
 
 const FacilityList = ({ 
-    list = [
-    { "name": "Accounting Office" },
-    { "name": "HR Department" },
-    { "name": "Procurement Office" }
-    ],
+    list = [],
     buildingId
 }) => {
     return (

@@ -45,10 +45,12 @@ const AddServiceModal = (props) => {
             new APICall({
                 link: '/service/add',
                 data: formData,
+                method: 'POST',
+                setter: (e) => props.setter(e.list),
                 onSuccess: success,
                 onError: error,
             })
-            .send()
+            .fetch()
         }
     }
 

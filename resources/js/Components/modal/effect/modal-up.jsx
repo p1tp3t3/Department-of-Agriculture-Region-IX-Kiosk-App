@@ -23,9 +23,9 @@ const modalVariants = {
   },
 };
 
-const ModalUp = ({ open, onClose, title, children, center = false, modaClassName = '' }) => {
+const ModalUp = ({ open, onClose, title, children, center = false, modaClassName = '', outerClose = false, enableOverflowControl = true }) => {
 
-  document.body.style.overflow = open ? 'hidden' : 'auto'
+  if(enableOverflowControl) document.body.style.overflow = open ? 'hidden' : 'auto'
   return (
     <AnimatePresence>
       {open && (
@@ -43,7 +43,7 @@ const ModalUp = ({ open, onClose, title, children, center = false, modaClassName
           {/* Overlay */}
           <motion.div
             className="absolute inset-0"
-            onClick={onClose}
+            onClick={outerClose ? onClose : ()=>{}}
           />
 
           {/* Modal */}

@@ -1,14 +1,14 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import ModalUp from "../effect/modal-up"
 import { APICall } from "@/helpers/api-caller"
 
 const ViewClientServiceModal = (props) => {
     const [data, setData] = useState(null)
+    const scrollRef = useRef()
 
-    //https://link.springer.com/content/pdf/bfm:978-1-4842-3207-1/1
     useEffect(() => {
         if (props.open) {
-            //fetch data here
+            const t = setTimeout(() => scrollRef.current?.focus(), 0);
             new APICall({
                 link: `/api/service/${props.serviceId}`,
                 method: 'GET',

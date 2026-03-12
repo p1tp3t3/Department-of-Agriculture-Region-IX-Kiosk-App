@@ -12,7 +12,6 @@ const Facility = (props) => {
 
     const tabList = [
         ['Employees', 'employees'],
-        ['Organizational Chart', 'org-charts'],
         ['Services', 'services'],
     ]
     
@@ -74,17 +73,6 @@ const Facility = (props) => {
                                     className="grid gap-5"
                                 >
                                     <Employees employees={facility.employees} />
-                                </motion.div>)}
-                                {tab === "org-charts" && (
-                                <motion.div
-                                    key="org-chart"
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -10 }}
-                                    transition={{ duration: 0.25, ease: "easeOut" }}
-                                    className="grid gap-5"
-                                >
-                                    <OrgChart />
                                 </motion.div>)}
                                 {tab === "services" && (
                                 <motion.div

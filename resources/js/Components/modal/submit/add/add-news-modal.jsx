@@ -33,9 +33,11 @@ const AddNewsModal = (props) => {
         new APICall({
             link: '/news/add',
             data: formData,
+            method: 'POST',
+            setter: (e) => props.setter(e.list),
             onSuccess: success,
             onError: error
-        }).send()
+        }).fetch()
     }
 
     const success = () => {

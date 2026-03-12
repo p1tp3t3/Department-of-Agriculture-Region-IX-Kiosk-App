@@ -16,6 +16,8 @@ const AddEventModal = (props) => {
     const [data, setData] = useState({
         name: '',
         date: '',
+        formatted_date: '',
+        month: '',
         time_start: '',
         date_time_end: '',
         description: ''
@@ -27,7 +29,7 @@ const AddEventModal = (props) => {
             const mm = String(props.date.getMonth() + 1).padStart(2, "0");
             const dd = String(props.date.getDate()).padStart(2, "0");
 
-            setData((prev) => ({ ...prev, date: `${yyyy}-${mm}-${dd}` }))
+            setData((prev) => ({ ...prev, month: `${yyyy}-${mm}`, date: new Date(`${yyyy}-${mm}-${dd}`), formatted_date:  `${yyyy}-${mm}-${dd}`}))
             setDate(props.date.toLocaleDateString())
         }
     }, [props.date])
@@ -41,7 +43,7 @@ const AddEventModal = (props) => {
             }
         });
 
-        formData.append('date_time_start', formData.get('date') + 'T' + formData.get('time_start'))
+        formData.append('date_time_start', formData.get('formatted_date') + 'T' + formData.get('time_start'))
         if(submit) return
 
         setSubmit(true)

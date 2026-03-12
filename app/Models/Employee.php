@@ -27,7 +27,7 @@ class Employee extends Model
     public function floor() {
         return $this->belongsTo(Floor::class, 'floor_id', 'id');
     }
-    public function department() {
+    public function facility() {
         return $this->hasOne(Facility::class, 'id', 'facility_id');
     }
 }

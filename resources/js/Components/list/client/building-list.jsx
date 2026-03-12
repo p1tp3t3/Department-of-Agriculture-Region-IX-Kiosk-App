@@ -17,7 +17,7 @@ const BuildingCard = ({ data }) => {
   return (
     <div className="bg-white rounded-lg shadow border overflow-hidden">
       {/* IMAGE HEADER */}
-      <div className="relative h-[22rem]">
+      <div className="relative h-[32rem]">
         <img
           src={`/images/building/${data.picture}`}
           alt={data.name}

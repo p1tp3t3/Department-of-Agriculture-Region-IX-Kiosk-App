@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
 use App\Models\OrganizationInfo;
 use App\Models\Position;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
@@ -13,7 +15,7 @@ use Inertia\Inertia;
 class SettingsController extends Controller
 {
     public function index() {
-        $positions = Position::latest('created_at')->get();
+        $positions = self::get_position();
         $settings = OrganizationInfo::first();
 
         return Inertia::render('admin/settings', [
@@ -31,7 +33,7 @@ class SettingsController extends Controller
 
         return response()->json([
             'message' => 'New Position Has Been Created Successfully',
-            'list' => Position::latest('created_at')->get()
+            'list' => self::get_position()
         ]);
     }
     public function update_admin_account(Request $request, $type) { 
@@ -48,9 +50,14 @@ class SettingsController extends Controller
             $response['message'] = 'Username Updated Successfully';
 
         }if($request->type == 'password') {
-
             if(!Hash::check($request->current_password, $user->password)) 
-                return response()->json('Current Password is Incorrect. Please Try Again', 500);
+                return response()->json([
+                    'current_password' => 'Current Password is Incorrect. Please Try Again'
+                ], 500);
+            if($request->confirm_password != $request->new_password)
+                return response()->json([
+                    'new_password' => 'New Password is Not Match to the Password Confirmation. Please Try Again'
+                ], 500);
             
             $user->update([
                 'password' => Hash::make($request->new_password)
@@ -73,20 +80,11 @@ class SettingsController extends Controller
     }
 
     public function update_basic_info(Request $request) {
-        $file = $request->file($request->type);
-        $newFileName = 'info_' . uniqid() . '.' . $file->getClientOriginalExtension();
-        $orgInfo = new OrganizationInfo();
-        $targetCol = $request->type . '_picture';
-        if(sizeOf($orgInfo->get()) != 0) {
-            $oldFileName = $orgInfo->get()->toArray()[0][$targetCol];
-
-            File::delete(public_path("images/org-info/$oldFileName"));
-        }
-        File::put(public_path("images/org-info/$newFileName"), $file->getContent());
+        $targetCol = $request->type;
         OrganizationInfo::updateOrInsert(
         ['id' => 1],
         [
-            $targetCol => $newFileName
+            $targetCol => request($targetCol)
         ]);
         return response()->json([
             'message' => 'New ' . ucwords($request->type) . ' Has Been Updated Successfully'
@@ -94,14 +92,29 @@ class SettingsController extends Controller
     }
     
     public function destroy_position(Request $request) {
+        self::delete_employee_profile($request->id, 'position');
         Position::where('id', $request->id)->delete();
         return response()->json([
             'message' => 'Selected Position Deleted Successfully', 
-            'list' => Position::latest('created_at')->get()
+            'list' => self::get_position()
         ]);
+    }
+    private function delete_employee_profile($id, $relation) {
+        $employees = Employee::with($relation)
+                             ->whereHas($relation, function($q) use($id) {
+                                $q->where('id', $id);
+                             })->get(['profile_picture'])
+                             ->toArray();
+
+        foreach($employees as $p)
+            File::delete(public_path("images/profile-pic/{$p['profile_picture']}"));
     }
     
     public function get_position() {
-        return Position::latest('created_at')->get();
+        return Position::latest('created_at')->get()->map(fn($d) => [
+            'id' => $d->id,
+            'name' => $d->name,
+            'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)')
+        ]);
     }
 }

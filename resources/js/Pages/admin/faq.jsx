@@ -2,6 +2,7 @@ import NormalBtn from "@/Components/button/normal-btn"
 import SearchBar from "@/Components/input/search-bar"
 import FAQList from "@/Components/list/admin/faq-list"
 import AddFAQModal from "@/Components/modal/submit/add/add-faq-modal"
+import EditFAQModal from "@/Components/modal/submit/edit/edit-faqs-modal"
 import { ListProvider } from "@/context-provider/list-context"
 import AuthLayout from "@/Layouts/auth-layout"
 import { Plus } from "lucide-react"
@@ -11,12 +12,23 @@ import { useState } from "react"
 const AdminFAQ = (props) => {
 
     const [addFAQModal, openAddFAQModal] = useState(false),
-          [faq_list, setFaqList] = useState(props.faq_list)
+          [editFAQModal, openEditFAQModal] = useState(false),
+          [faq_list, setFaqList] = useState(props.faq_list),
+          [data, setData] = useState(null)
 
-
+    const openEditFAQ = (d) => {
+        setData(d)
+        openEditFAQModal(true)
+    }
     return (
         <>
         <AuthLayout>
+            <EditFAQModal
+                open={editFAQModal}
+                onClose={() => openEditFAQModal(!editFAQModal)}
+                data={data}
+                setter={setFaqList}
+            />
             <AddFAQModal
                 open={addFAQModal}
                 onClose={() => openAddFAQModal(!addFAQModal)}
@@ -38,7 +50,7 @@ const AdminFAQ = (props) => {
                         </div>
                     </div>
                     <div>
-                        <ListProvider setter={setFaqList}>
+                        <ListProvider setter={setFaqList} editInfo={openEditFAQ}>
                             <FAQList list={faq_list} />
                         </ListProvider>
                     </div>

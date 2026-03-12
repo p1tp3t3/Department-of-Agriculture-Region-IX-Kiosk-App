@@ -9,61 +9,74 @@ import { useToast } from "@/context-provider/output-toast-context"
 
 const AddBuildingModal = (props) => {
     const [floor_list, setFloorList] = useState([]),
-          [submit, setSubmit] = useState(false)
+          [submit, setSubmit] = useState(false),
+          [formKey, setFormKey] = useState(0)
 
     const [data, setData] = useState({
         name: ''
     })
+
     const { showToast } = useToast();
+
+    const resetForm = () => {
+        setData({ name: '' })
+        setFloorList([])
+        setFormKey(prev => prev + 1)
+    }
 
     const handleSubmit = (e) => {
         e.preventDefault();
         if (submit) return;
+
         const rawData = new FormData(e.target)
         const formData = new FormData();
-        formData.append("name", data.name);
+
+        formData.append("name", data.name)
 
         floor_list.forEach((floor, index) => {
-            formData.append(`floor_list[${index}]`, floor);
-        });
+            formData.append(`floor_list[${index}]`, floor)
+        })
 
-        formData.append('picture', rawData.get('picture'))
+        formData.append("picture", rawData.get("picture"))
 
-        formData.forEach((val, key) => console.log(`${key}: ${val}`))
-        
-        setSubmit(true);
+        setSubmit(true)
 
         new APICall({
             link: "/building/add",
             data: formData,
+            method: 'POST',
+            setter: (e) => props.setter(e.list),
             onSuccess: success,
             onError: error,
-        }).send();
+        }).fetch()
     };
 
-    
-    const success = (e) => {
-        showToast('New Building Has Been Created Successfully', 'success')
+    const success = () => {
+        showToast("New Building Has Been Created Successfully", "success")
+        setSubmit(false)
+        resetForm()
+        props.onClose(!props.open)
+    }
+
+    const error = () => {
+        showToast("There Was An Error While Creating New Building", "error")
         setSubmit(false)
     }
-    const error = (e) => {
-        showToast('There Was An Error While Creating New Building', 'error')
-        setSubmit(false)
-    }
+
     return (
         <ModalUp
-            title='Add New Building'
+            title="Add New Building"
             open={props.open}
-            onClose={props.onClose}
+            onClose={() => props.onClose(!props.open)}
             modaClassName="w-[35rem]"
         >
             <div>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} key={formKey}>
                     <div className="grid gap-3">
                         <TextField
                             label="Building Name"
-                            plc='Building 1'
-                            name='name'
+                            plc="Building 1"
+                            name="name"
                             onChange={(e) => change(e, setData)}
                             val={data.name}
                         />
@@ -75,13 +88,13 @@ const AddBuildingModal = (props) => {
                         <InputList
                             label="Floors"
                             values={floor_list}
-                            placeholder={['Floor Name']}
+                            placeholder={["Floor Name"]}
                             addBtnLabel="Add Floor"
-                            mode='single'
-                            name='floor_list'
+                            mode="single"
+                            name="floor_list"
                             onValuesChange={setFloorList}
                         />
-                        <LoaderBtn label='Create' variant="green" load={submit} />
+                        <LoaderBtn label="Create" variant="green" load={submit} />
                     </div>
                 </form>
             </div>

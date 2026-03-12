@@ -4,6 +4,7 @@ import SearchBar from "@/Components/input/search-bar";
 import DepartmentList from "@/Components/list/admin/department-list";
 import AddBuildingModal from "@/Components/modal/submit/add/add-building-modal";
 import AddFacilityModal from "@/Components/modal/submit/add/add-facility-modal";
+import EditFacilityModal from "@/Components/modal/submit/edit/edit-facility-modal";
 import { ListProvider } from "@/context-provider/list-context";
 import AuthLayout from "@/Layouts/auth-layout";
 import { List, Plus, Building2, LayoutGrid } from "lucide-react";
@@ -12,8 +13,10 @@ import { useRef, useState, useEffect } from "react";
 
 const AdminFloorDirectory = (props) => {
   const [activeTab, setActiveTab] = useState("");
+  const [data, setData] = useState(null);
   const [facility_list, setFacilityList] = useState(props.facility)
   const [addFacilityModal, setAddFacilityModal] = useState(false);
+  const [editFacilityModal, setEditFacilityModal] = useState(false);
   const [addBuildingModal, setAddBuildingModal] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(false);
   const [tab, setTab] = useState([
@@ -22,6 +25,11 @@ const AdminFloorDirectory = (props) => {
 
   const dropdownRef = useRef(null);
 
+
+  const editFacility = (d) => {
+    setEditFacilityModal(true)
+    setData(d)
+  }
   /* Close dropdown when clicking outside */
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -40,15 +48,21 @@ const AdminFloorDirectory = (props) => {
   return (
     <>
       <AuthLayout>
-        <AddBuildingModal
-          open={addBuildingModal}
-          onClose={() => setAddBuildingModal(!addBuildingModal)}
+        <EditFacilityModal
+          open={editFacilityModal}
+          onClose={setEditFacilityModal}
+          building_id={props.building_id}
+          building={props.building}
+          floor={props.floor_list}
+          data={data}
+          setter={setFacilityList}
         />
         <AddFacilityModal
           open={addFacilityModal}
-          onClose={() => setAddFacilityModal(!addFacilityModal)}
+          onClose={setAddFacilityModal}
           building_id={props.building_id}
           floor_id={props.floor_id}
+          setter={setFacilityList}
         />
         <div className="grid gap-6">
           <h1 className="text-2xl font-semibold">{props.title}</h1>
@@ -57,7 +71,14 @@ const AdminFloorDirectory = (props) => {
             {/* Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="w-[15rem]">
-                <SearchBar placeholder="Search by ID / Name" />
+                <SearchBar
+                    onSearch={(e) => {
+                        const raw = props.facility
+                        const val = e.target.value.toLowerCase()
+
+                        setFacilityList((val != '') ? facility_list.filter((el, _) => el.name.toLowerCase().includes(val)) : raw)
+                    }}
+                />
               </div>
 
               {/* Create Dropdown */}
@@ -72,7 +93,7 @@ const AdminFloorDirectory = (props) => {
             </div>
 
             {/* Directory */}
-            <ListProvider setter={setFacilityList}>
+            <ListProvider setter={setFacilityList} editInfo={editFacility}>
               <DepartmentList phase={activeTab} list={facility_list} />
             </ListProvider>
           </div>

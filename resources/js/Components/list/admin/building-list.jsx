@@ -7,6 +7,8 @@ import {
   Check,
   X,
   Loader2,
+  Layers2,
+  PictureInPicture,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useContext, useState } from "react";
@@ -33,7 +35,7 @@ const BuildingList = ({ list = [] }) => {
       variants={listVariants}
       initial="hidden"
       animate="show"
-      className="grid md:grid-cols-2 gap-4 pr-2"
+      className="grid gap-4 pr-2"
     >
       {list.map((e) => (
         <div>
@@ -52,7 +54,8 @@ const Card = ({ data, building_id }) => {
   const [addingFloor, setAddingFloor] = useState(false);
   const [floor_list, setFloorList] = useState(data.floor)
   const [editingFloorId, setEditingFloorId] = useState(null);
-  const [submit, setSubmit] = useState(false)
+  const [submit, setSubmit] = useState(false),
+        [picSubmit, setPicSubmit] = useState(false)
 
   const [floorForm, setFloorForm] = useState({
     name: "",
@@ -139,11 +142,9 @@ const Card = ({ data, building_id }) => {
   const deleteFloor = (floorId, name) => {
     showConfirm({
       title: `Delete ${name} In ${data.name}`,
-      message:
-        "All linked employees and services will be deleted. Are you sure?",
+      message: "All linked employees and services will be deleted. Are you sure?",
       onProceed: ({ done, setLoading }) => {
         setLoading(true)
-        console.log('send')
         new APICall({
           link: '/floor-directory/delete',
           method: 'POST',
@@ -164,6 +165,33 @@ const Card = ({ data, building_id }) => {
     });
   }
 
+  const handleBuildingUpdatePic = (e) => {
+    const file = e.target.files[0]
+
+    if (!file) return
+
+    const formData = new FormData()
+    formData.append("file", file)
+    formData.append('id', data.id)
+
+    if(picSubmit) return
+    setPicSubmit(true)
+    new APICall({
+      link: "/building/update",
+      method: "POST",
+      data: formData,
+      setter: (e) => setter(e.list),
+      onSuccess: (res) => {
+        showToast(`${data.name} Picture Has Been Updated Successfully`, 'success')
+        setPicSubmit(false)
+      },
+      onError: (err) => {
+        showToast(`${data.name} Picture Has Been Updated Successfully`, 'error')
+        setPicSubmit(false)
+      }
+    }).fetch()
+  }
+
   return (
     <motion.div
       variants={cardVariants}
@@ -173,8 +201,23 @@ const Card = ({ data, building_id }) => {
         flex gap-3
       "
     >
+      <div className="w-full relative">
+        <div className="w-full overflow-hidden h-[18rem] rounded-lg relative">
+          <img src={`/images/building/${data.picture}`} className="object-cover w-full" alt="" srcset="" />
+        </div>
+        <div className="absolute top-2 right-3">
+            <button 
+              type="button"
+              onClick={() => document.getElementById(`building-${data.id}`).click()}
+              className="p-2 border rounded-lg bg-white hover:bg-green-50 text-green-600"
+            >
+              <PictureInPicture className="w-4 h-4" />
+            </button>
+            <input type="file" name="" onChange={handleBuildingUpdatePic} id={`building-${data.id}`} className="hidden" />
+          </div>
+      </div>
       {/* Delete Building */}
-      <div className="absolute top-3 right-3">
+      <div className="absolute top-3 right-3 flex gap-3">
         <button
           onClick={deleteBuilding}
           className="p-2 border rounded-lg hover:bg-red-50 text-red-600"
@@ -250,7 +293,7 @@ const Card = ({ data, building_id }) => {
               >
                 <div className="flex items-center justify-between text-sm px-3 py-2 border rounded-md hover:bg-green-600 hover:text-white transition">
                   <div className="flex items-center gap-2">
-                    <FolderClosed className="w-4 h-4" />
+                    <Layers2 className="w-4 h-4" />
                     {f.name}
                   </div>
                     <div className="px-2 py-1 bg-green-200 rounded-full text-xs text-green-700">
@@ -277,12 +320,6 @@ const Card = ({ data, building_id }) => {
                   </>
                 ) : (
                   <>
-                    <button
-                      onClick={() => startEditFloor(f)}
-                      className="p-2 border rounded-md"
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </button>
                     <button 
                       onClick={() => deleteFloor(f.id, f.name)}
                       className="p-2 border rounded-md">

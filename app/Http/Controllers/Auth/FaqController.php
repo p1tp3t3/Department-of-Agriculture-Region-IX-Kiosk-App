@@ -74,7 +74,48 @@ class FaqController extends Controller
     }
 
 
-    public function update(Request $request) { }
+    public function update(Request $request) {
+        DB::beginTransaction();
+        try {
+            $request->validate([
+                'id' => 'required',
+                'category' => 'required|string',
+                'answer' => 'required|string',
+
+                'urls' => 'nullable|array',
+                'urls.*.label' => 'required|string',
+                'urls.*.link' => 'required|url',
+            ]);
+
+            $faq = FAQ::where('id', $request->id);
+            $faq->update([
+                'category' => $request->category,
+                'answer' => $request->answer,
+            ]);
+            Url::where('faq_id', $request->id)->delete();
+            if ($request->has('urls')) {
+                foreach ($request->urls as $item) {
+                    Url::insert([
+                        'name'   => $item['label'],
+                        'url'    => $item['link'],
+                        'faq_id' => $faq->first()->id,
+                    ]);
+                }
+            }
+
+            DB::commit();
+            return response()->json([
+                'message' => 'Selected FAQ Has Been Successfully Updated',
+                'list' => self::get_faqs()
+            ]);
+        }catch(Exception $x) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'There Was An Error While Updating Selected FAQ',
+                'error' => $x->getMessage()
+            ], 500);
+        }
+    }
 
     public function destroy(Request $request) {
         FAQ::where('id', $request->id)->delete();
@@ -84,11 +125,21 @@ class FaqController extends Controller
         ]);
     }
 
+    public function destroy_all(Request $request) {
+        $idList = $request->ids;
+        FAQ::whereIn('id', $idList)->delete();
+        return response()->json([
+            'message' => 'Selected Question/s Has Been Deleted Successfully',
+            'list' => self::get_faqs()
+        ]);
+    }
+
     public function get_faqs() {
         return FAQ::with('url')->latest('created_at')->get()->map(function($d) {
             return [
                 'id' => $d->id,
                 'category' => $d->category,
+                'category_title_case' => ucwords($d->category),
                 'question' => $d->question,
                 'answer' => $d->answer,
                 'created_at' => $d->created_at->format('F d, Y (h:i A)'),

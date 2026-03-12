@@ -43,6 +43,7 @@ const AdminEmployee = (props) => {
                 positions={props.position_list}
                 departments={props.department_list}
                 data={data}
+                setter={setEmployeeList}
             />
             <AddEmployeeModal
                 open={addEmpModal}
@@ -59,7 +60,20 @@ const AdminEmployee = (props) => {
                     <div className="flex justify-between">
                         <div className="flex gap-2">
                             <div className="w-[15rem]">
-                                <SearchBar placeholder="Search By ID / Name" />
+                                <SearchBar
+                                    onSearch={(e) => {
+                                        const raw = props.employee_list
+                                        const val = e.target.value.toLowerCase()
+
+                                        setEmployeeList((val != '') 
+                                        ? employee_list.filter((el, _) => {
+                                            const name = `${el.first_name} ${el.middle_name} ${el.last_name}`.toLowerCase(),
+                                                  id = el.id_number.toLowerCase()
+
+                                            return name.includes(val) || id.includes(val)
+                                        }) : raw)
+                                    }}
+                                />
                             </div>
                             <div>
                                 <DropDownField

@@ -15,14 +15,14 @@ use App\Models\OrganizationalChart;
 use App\Models\OrganizationInfo;
 use App\Models\Service;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class ClientController extends Controller
 {
     public function index() {
-        return Inertia::render('client/home', []);
+        return Inertia::render('client/home');
     }
     public function dashboard_index() {
         $buildings = Building::with('floor.facility')->get()->map(function($d) {
@@ -48,10 +48,28 @@ class ClientController extends Controller
             ];
         });
         $orgInfo = OrganizationInfo::first();
+        $services = Service::with('facility')
+                            ->where(DB::raw("DATE_FORMAT(created_at, '%Y-%m-%d')"), DB::raw("DATE_FORMAT(NOW(), '%Y-%m-%d')"))
+                            ->latest('created_at')
+                            ->get()
+                            ->map(fn($d) => [
+                                'id' => $d->id,
+                                'name' => $d->name,
+                                'department' => $d->facility->name,
+                                'description' => $d->description,
+                                'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
+                            ]);
+        $info = [
+            'vision' => null,
+            'mission' => null,
+            'mandate' => null,
+        ];
 
         return Inertia::render('client/dashboard', [
             'building_list' => $buildings,
-            'org_info' => $orgInfo
+            'org_info' => $orgInfo,
+            'latest_service_list' => $services,
+            'info' => $info
         ]);
     }
 
@@ -63,14 +81,14 @@ class ClientController extends Controller
         ]);
     }
     public function building_index() { 
-        $buildings = Building::with('floor.facility')->latest('created_at')->get()->map(function($d) {
+        $buildings = Building::with('floor.facility')->get()->map(function($d) {
             return [
                 'id' => Crypt::encrypt($d->id),
                 'name' => $d->name,
                 'picture' => $d->picture,
                 'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
                 'floor_count' => Floor::where('building_id', $d->id)->count(),
-                'floor' => $d->floor->map(function($f) {
+                'floor' => $d->floor->sortByDesc('id')->values()->map(function($f) {
                     return [
                         'id' => Crypt::encrypt($f->id),
                         'name' => $f->name,
@@ -116,7 +134,7 @@ class ClientController extends Controller
     public function facility_index($b_id, $f_id) {
         $buildingId = Crypt::decrypt($b_id);
         $facilityId = Crypt::decrypt($f_id);
-        $facility = Facility::with('employee.position', 'building', 'floor', 'service', 'employee.department')->where('id', $facilityId)->get()->map(function($d) {
+        $facility = Facility::with('employee.position', 'building', 'floor', 'service', 'employee.facility')->where('id', $facilityId)->get()->map(function($d) {
             return [
                 'name' => $d->name,
                 'building_name' => $d->building->name,
@@ -132,8 +150,8 @@ class ClientController extends Controller
                         'profile_picture' => $e->profile_picture,
                         'position' => $e->position->name,
                         'position_id' => $e->position->id,
-                        'department' => $e->department->name,
-                        'department_id' => $e->department->id,
+                        'department' => $e->facility->name,
+                        'department_id' => $e->facility->id,
                     ];     
                 }),
                 'services' => $d->service
@@ -141,7 +159,7 @@ class ClientController extends Controller
         });
 
         return Inertia::render('client/facility', [
-            'facility' => $facility[0]
+            'facility' => $facility[0],
         ]);
     }
     public function service_index() {
@@ -149,6 +167,7 @@ class ClientController extends Controller
         $services = Service::with('facility')->get()->map(fn($d) => [
             'id' => $d->id,
             'name' => $d->name,
+            'department_id' => $d->facility->id,
             'department' => $d->facility->name,
             'description' => $d->description,
             'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
@@ -166,7 +185,7 @@ class ClientController extends Controller
         ]);
     }
     public function employees_index() {
-        $employees = Employee::with(['position', 'department'])
+        $employees = Employee::with(['position', 'facility'])
                              ->latest('created_at')
                              ->get()
                              ->map(function ($d) {
@@ -178,8 +197,8 @@ class ClientController extends Controller
                                      'profile_picture' => $d->profile_picture,
                                      'position' => $d->position->name,
                                      'position_id' => $d->position->id,
-                                     'department' => $d->department->name,
-                                     'department_id' => $d->department->id,
+                                     'department' => $d->facility->name,
+                                     'department_id' => $d->facility->id,
                                  ];     
                              });
         $departments = Facility::get()

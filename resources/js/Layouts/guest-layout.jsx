@@ -1,12 +1,14 @@
-import ClientSideBar from "@/Components/navigation/client-side-bar"
+import { ToastProvider } from "@/context-provider/output-toast-context"
 
 const GuestLayout = ({ children }) => {
     return (
-        <div className="w-[100%] flex">
-            <div className="w-full">
-                {children}
+        <ToastProvider>
+            <div className="w-[100%] flex">
+                <div className="w-full">
+                    {children}
+                </div>
             </div>
-        </div>
+        </ToastProvider>
     )
 }
 export default GuestLayout

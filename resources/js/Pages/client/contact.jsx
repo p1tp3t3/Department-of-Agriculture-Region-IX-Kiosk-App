@@ -6,10 +6,13 @@ import {
     Clock,
     Globe,
     Locate,
-    LocateFixed
+    LocateFixed,
+    Facebook,
+    MessageSquare,
+    Building2
 } from "lucide-react";
 import OverviewLayout from "@/Layouts/overview-layout";
-import QRCode from "@/Components/other/qr-code";
+import Map from "@/Components/other/map";
 
 const container = {
     hidden: { opacity: 0 },
@@ -43,22 +46,52 @@ const Contact = (props) => {
                         variants={item}
                         className="grid gap-6 w-full"
                     >
-                        {props.contact_list.map((e, i) => 
-                        <InfoCard
-                            key={i}
-                            icon={`/images/contact-icon/${e.icon}`}
-                            title={e.label}
-                            content={
-                                <>
-                                <p>{e.info}</p>
-                                {e.link &&
-                                <div className="grid gap-3 mt-3 w-full">
-                                    <a href={e.link} className="text-blue-700 underline">{e.link}</a>
-                                    <QRCode data={e.link} />
-                                </div>}
-                                </>
-                            }
-                        />)}
+                        {/* Contact Cards */}
+                        <div className="grid lg:grid-cols-2 gap-6">
+                        {/* Regional Office */}
+                            {contactData.map((e, i) =>
+                            <ContactCard
+                                key={i}
+                                title={e.title}
+                                location={e.location}
+                                address={e.address}
+                                telefax={e.telefax}
+                                email={e.email}
+                            />)}
+                        </div>
+                        {/* Extra Contact Options */}
+                        <div className="grid gap-6">
+                            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 grid gap-3">
+                                <div className="flex items-center gap-3">
+                                    <MessageSquare className="w-5 h-5 text-green-600" />
+                                    <h3 className="text-lg font-semibold text-gray-800">
+                                        Contact Form
+                                    </h3>
+                                </div>
+                                <p className="text-sm text-gray-600">
+                                You can also use the contact form below to send your inquiries,
+                                requests, or concerns directly to our office.
+                                </p>
+                            </div>
+
+                            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 grid gap-3">
+                            <div className="flex items-center gap-3">
+                                <Facebook className="w-5 h-5 text-blue-600" />
+                                <h3 className="text-lg font-semibold text-gray-800">
+                                    Facebook Page
+                                </h3>
+                                </div>
+                                <a
+                                href="https://www.facebook.com/DAZamPen"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-600 hover:underline text-sm break-all"
+                                >
+                                https://www.facebook.com/DAZamPen
+                                </a>
+                            </div>
+                        </div>
+                        <Map label='Map Location' />
                     </motion.div>
                 </motion.section>
             </div>
@@ -90,5 +123,76 @@ const InfoCard = ({ icon, title, content }) => {
         </div>
     );
 };
+
+const contactData = [
+    {
+        title: 'DA Region Field Office IX',
+        location: 'Pagadian City',
+        address: 'Lenieza, Pagadian City',
+        telefax: '(62) 947-5795',
+        email: 'rfo9@mail.da.gov.ph'
+    },
+    {
+        title: 'DA Regional Satellite Office',
+        location: 'Zamboanga City',
+        address: 'General Vicente Alvarez Street, Zamboanga City',
+        telefax: '(062) 991-3188 / 991-2594',
+        email: 'rfo9@mail.da.gov.ph'
+    }
+]
+
+const ContactCard = ({
+    title,
+    location,
+    address,
+    telefax,
+    email
+}) => {
+    return (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 grid gap-5">
+            <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-green-100 text-green-700 flex items-center justify-center">
+                    <Building2 className="w-6 h-6" />
+                </div>
+                <div>
+                    <h2 className="text-xl font-semibold text-gray-800">
+                        {title}
+                    </h2>
+                    <p className="text-sm text-gray-500">{location}</p>
+                </div>
+            </div>
+            <div className="grid gap-4 text-sm">
+                <div className="flex items-start gap-3">
+                    <MapPin className="w-5 h-5 text-green-600 mt-0.5" />
+                    <div>
+                        <p className="font-medium text-gray-800">Address</p>
+                        <p className="text-gray-600">{address}</p>
+                    </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                    <Phone className="w-5 h-5 text-green-600 mt-0.5" />
+                    <div>
+                    <p className="font-medium text-gray-800">Telefax</p>
+                    <p className="text-gray-600">{telefax}</p>
+                    </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                    <Mail className="w-5 h-5 text-green-600 mt-0.5" />
+                    <div>
+                        <p className="font-medium text-gray-800">Email</p>
+                        <a
+                            href="mailto:rfo9@mail.da.gov.ph"
+                            className="text-blue-600 hover:underline"
+                        >
+                            {email}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
 
 export default Contact;

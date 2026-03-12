@@ -13,7 +13,7 @@ use Inertia\Inertia;
 class ServiceController extends Controller
 {
     public function index() {
-        $services = Service::with('facility')->latest('created_at')->get()->map(fn($d) => [ 'id' => $d->id, 'name' => $d->name, 'department' => $d->facility->name, 'description' => $d->description, 'pdf_file' => $d->pdf_file ]);
+        $services = Service::with('facility')->latest('created_at')->get()->map(fn($d) => [ 'id' => $d->id, 'name' => $d->name, 'department' => $d->facility->name, 'department_id' => $d->facility->id, 'description' => $d->description, 'pdf_file' => $d->pdf_file ]);
         $facilities = Facility::get()->map(fn($d) => [ 'id' => $d->id, 'name' => $d->name ]);
 
         return Inertia::render('admin/service', [
@@ -29,24 +29,60 @@ class ServiceController extends Controller
                 'name' => 'required|string',
                 'department' => 'required',
                 'description' => 'required|string',
-                'file' => 'file|mimes:pdf|max:2048',
+                'file' => 'required', // 10MB
             ]);
+
+            if (!$request->hasFile('file')) {
+                return response()->json(['message' => 'No file uploaded.'], 422);
+            }
+
             $pdf = $request->file('file');
+
+            if (!$pdf->isValid()) {
+                return response()->json(['message' => 'Uploaded file is not valid.'], 422);
+            }
+
+            $filename = 'service_' . uniqid() . '.' . $pdf->getClientOriginalExtension();
+
+            // make sure folder exists
+            $dir = public_path('services');
+            if (!File::exists($dir)) {
+                File::makeDirectory($dir, 0755, true);
+            }
+
+            File::put($dir . DIRECTORY_SEPARATOR . $filename, $pdf->getContent());
+
             $data = [
                 'name' => $request->name,
                 'facility_id' => $request->department,
                 'description' => $request->description,
-                'pdf_file' => 'service_' . uniqid() . '.' . $pdf->getClientOriginalExtension(),
+                'pdf_file' => $filename,
             ];
+
             Service::create($data);
 
-            File::put(public_path("services/{$data['pdf_file']}"), $pdf->getContent());
-
             DB::commit();
-            return response()->json('Service created successfully', 201);
-        } catch (\Exception $e) {
+
+            return response()->json([
+                'message' => 'Service created successfully',
+                'list' => Service::with('facility')
+                    ->latest('created_at')
+                    ->get()
+                    ->map(fn ($d) => [
+                        'id' => $d->id,
+                        'name' => $d->name,
+                        'department' => $d->facility->name,
+                        'description' => $d->description,
+                        'pdf_file' => $d->pdf_file,
+                    ]),
+            ], 201);
+
+        } catch (\Throwable $e) {
             DB::rollBack();
-            return response()->json('Failed to create service: ' . $e->getMessage(), 500);
+            return response()->json([
+                'message' => 'Failed to create service',
+                'error' => $e->getMessage(),
+            ], 500);
         }
     }
 
@@ -55,37 +91,63 @@ class ServiceController extends Controller
         try {
             $request->validate([
                 'id' => 'required|numeric|exists:services,id',
-                'name' => 'required|string',
-                'type' => 'required|in:internal,external',
                 'description' => 'required|string',
-                'file' => 'nullable|file|mimes:pdf|max:2048',
             ]);
             $data = [
-                'name' => $request->name,
-                'type' => $request->type,
+                'facility_id' => $request->department,
                 'description' => $request->description,
             ];
+            $service = Service::where('id', $request->id);
 
             if ($request->hasFile('file')) {
-                File::delete(public_path("services/{$request->existing_file_name}"));
-                File::put(public_path("services/{$request->file->getClientOriginalName()}"), $request->file->getContent());
-                $data['file_path'] = $request->file->getClientOriginalName();
+                $pdf = $request->file('file');
+                $oldFile = $service->first()->pdf_file;
+                $fileName = 'service_' . uniqid() . '.' . $pdf->getClientOriginalExtension();
+
+                File::delete(public_path("services/$oldFile"));
+                File::put(public_path("services/$fileName"), $request->file->getContent());
+                $data = array_merge($data, [
+                    'pdf_file' => $fileName
+                ]);
             }
 
-            Service::where('id', $request->id)->update($data);
+            $service->update($data);
 
             DB::commit();
-            return response()->json('Service updated successfully', 200);
+            return response()->json([
+                'message' => 'Selected Service Has Been Updated Successfully',
+                'list' => Service::with('facility')->latest('created_at')->get()->map(fn($d) => [ 'id' => $d->id, 'name' => $d->name, 'department' => $d->facility->name, 'department_id' => $d->facility->id, 'description' => $d->description, 'pdf_file' => $d->pdf_file ])
+            ]);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json('Failed to update service: ' . $e->getMessage(), 500);
+            return response()->json([
+                'message' => 'Failed to update service: ' . $e->getMessage()
+            ], 500);
         }
     }
 
     public function destroy(Request $request) {
-        Service::where('id', $request->id)->delete();
-        File::delete(public_path("services/{$request->file_name}"));
-        return response()->json('Service deleted successfully', 200);
+        $service = Service::where('id', $request->id);
+        
+        File::delete(public_path("services/{$service->first()->pdf_file}"));
+        $service->delete();
+        return response()->json([
+            'message' => 'Service deleted successfully',
+            'list' => Service::with('facility')->latest('created_at')->get()->map(fn($d) => [ 'id' => $d->id, 'name' => $d->name, 'department' => $d->facility->name, 'description' => $d->description, 'pdf_file' => $d->pdf_file ])
+        ], 200);
+    }
+
+    public function destroy_all(Request $request) {
+        $idList = $request->ids;
+        $service = Service::whereIn('id', $idList);
+        
+        foreach($service->get()->toArray() as $s)
+            File::delete(public_path("services/{$s['pdf_file']}"));
+        $service->delete();
+        return response()->json([
+            'message' => 'Selected Service/s deleted successfully',
+            'list' => Service::with('facility')->latest('created_at')->get()->map(fn($d) => [ 'id' => $d->id, 'name' => $d->name, 'department' => $d->facility->name, 'description' => $d->description, 'pdf_file' => $d->pdf_file ])
+        ], 200);
     }
 
     public function get_service($id) {

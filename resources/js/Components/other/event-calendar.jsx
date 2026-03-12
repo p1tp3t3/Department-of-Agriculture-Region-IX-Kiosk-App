@@ -32,43 +32,59 @@ const EventCalendar = ({
     currentMonth.getMonth() + 1
   ).padStart(2, "0")}`;
 
-
   const monthKey = monthInputValue;
   const events = eventList?.[monthKey] || {};
+
+  const formatDateKey = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  };
+
+  const isTodayOrFuture = (date) => {
+    const todayOnly = new Date();
+    todayOnly.setHours(0, 0, 0, 0);
+
+    const selectedOnly = new Date(date);
+    selectedOnly.setHours(0, 0, 0, 0);
+
+    return selectedOnly >= todayOnly;
+  };
 
   /* =======================
      MONTH NAVIGATION
   ======================== */
 
   const handlePrevMonth = () => {
-    const m = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1)
+    const m = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
 
     setCurrentMonth(m);
-    handleEventChange(m)
+    handleEventChange(m);
   };
 
   const handleNextMonth = () => {
-    const m = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1)
+    const m = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
 
     setCurrentMonth(m);
-    handleEventChange(m)
+    handleEventChange(m);
   };
 
   const handleMonthChange = (e) => {
     const [year, month] = e.target.value.split("-").map(Number);
-    const m = new Date(year, month - 1, 1)
+    const m = new Date(year, month - 1, 1);
 
     setCurrentMonth(m);
-    handleEventChange(m)
+    handleEventChange(m);
   };
 
   const handleEventChange = (date) => {
     new APICall({
       link: `/api/event/list/${formatDateKey(date)}`,
-      method: 'GET',
-      setter: (e) => setter(e)
-    }).fetch()
-  }
+      method: "GET",
+      setter: (e) => setter(e),
+    }).fetch();
+  };
 
   /* =======================
      CALENDAR GENERATION
@@ -84,13 +100,6 @@ const EventCalendar = ({
     currentMonth.getMonth() + 1,
     0
   );
-  const formatDateKey = (date) => {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, "0");
-    const d = String(date.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  };
-
 
   const generateCalendar = () => {
     const days = [];
@@ -116,7 +125,6 @@ const EventCalendar = ({
     const rect = e.currentTarget.getBoundingClientRect();
     const calendarRect = calendarRef.current.getBoundingClientRect();
 
-    // Vertical flip
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
 
@@ -125,7 +133,6 @@ const EventCalendar = ({
         ? rect.top - calendarRect.top - popupHeight - 6
         : rect.bottom - calendarRect.top + 6;
 
-    // Horizontal flip
     let left = rect.left - calendarRect.left;
     const spaceRight = window.innerWidth - rect.left;
 
@@ -215,6 +222,7 @@ const EventCalendar = ({
           const isToday = day.toDateString() === today.toDateString();
           const isSelected =
             selectedDate?.toDateString() === day.toDateString();
+          const isPast = !isTodayOrFuture(day);
 
           return (
             <button
@@ -225,6 +233,7 @@ const EventCalendar = ({
                 flex flex-col items-start text-left transition
                 ${isToday ? "bg-green-100 border-green-400" : "hover:bg-gray-50"}
                 ${isSelected ? "ring-2 ring-green-500" : ""}
+                ${isPast ? "bg-gray-50 text-gray-500" : ""}
               `}
             >
               <span className="font-semibold text-sm mb-1">
@@ -258,16 +267,18 @@ const EventCalendar = ({
           className="absolute z-50 w-60 bg-white border rounded-xl shadow-lg"
           style={optionsStyle}
         >
-          <button
-            onClick={() => {
-              closeOptions();
-              openAddEventModal(selectedDate);
-            }}
-            className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 w-full"
-          >
-            <PlusCircleIcon className="w-5 h-5 text-green-500" />
-            Add Event
-          </button>
+          {isTodayOrFuture(selectedDate) && (
+            <button
+              onClick={() => {
+                closeOptions();
+                openAddEventModal(selectedDate);
+              }}
+              className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 w-full"
+            >
+              <PlusCircleIcon className="w-5 h-5 text-green-500" />
+              Add Event
+            </button>
+          )}
 
           <button
             onClick={() => {

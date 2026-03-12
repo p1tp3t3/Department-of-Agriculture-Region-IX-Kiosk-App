@@ -2,7 +2,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const InputList = ({
-  label = 'Label',
+  label = '',
   values = [],
   placeholder = ["Enter value", "Enter value"],
   name,
@@ -20,17 +20,27 @@ const InputList = ({
 
   /* Initialize from props */
   useEffect(() => {
-    if (Array.isArray(values) && values.length) {
-      setInputs(
-        values.map(v =>
-          isDouble
-            ? { first: v?.first ?? "", second: v?.second ?? "" }
-            : v ?? ""
-        )
-      );
-    } else {
-      setInputs([emptyValue]);
-    }
+  if (!Array.isArray(values)) return;
+
+  const normalized = values.length
+    ? values.map(v =>
+        isDouble
+          ? { first: v?.first ?? "", second: v?.second ?? "" }
+          : v ?? ""
+      )
+    : [emptyValue];
+
+    setInputs(prev => {
+      const prevStr = JSON.stringify(prev);
+      const newStr = JSON.stringify(normalized);
+
+      if (prevStr !== newStr) {
+        return normalized;
+      }
+
+      return prev;
+    });
+
   }, [values, mode]);
 
   /* Change handler */
@@ -84,7 +94,8 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "first", e.target.value)
               }
-              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
+                focus:ring-2 focus:ring-green-500 focus:border-green-500"
             />
 
             <input
@@ -96,7 +107,8 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "second", e.target.value)
               }
-              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
+                focus:ring-2 focus:ring-green-500 focus:border-green-500"
             />
           </div>
         )
@@ -112,7 +124,8 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "first", e.target.value)
               }
-              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
+                focus:ring-2 focus:ring-green-500 focus:border-green-500"
             />
             <input
               type="text"
@@ -123,7 +136,8 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "second", e.target.value)
               }
-              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
+                focus:ring-2 focus:ring-green-500 focus:border-green-500"
             />
             <input
               type="text"
@@ -134,7 +148,8 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "third", e.target.value)
               }
-              className="w-full px-4 py-3 text-sm rounded-lg border border-gray-300"
+              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
+                focus:ring-2 focus:ring-green-500 focus:border-green-500"
             />
           </div>
         )

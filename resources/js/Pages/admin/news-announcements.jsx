@@ -1,5 +1,5 @@
 import AuthLayout from "@/Layouts/auth-layout"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import SearchBar from "@/Components/input/search-bar"
 import NormalBtn from "@/Components/button/normal-btn"
@@ -8,15 +8,24 @@ import NewsList from "@/Components/list/admin/news-list"
 import AnnouncementList from "@/Components/list/admin/announcement-list"
 import AddAnnouncementModal from "@/Components/modal/submit/add/add-announcement-modal"
 import AddNewsModal from "@/Components/modal/submit/add/add-news-modal"
+import { ListProvider } from "@/context-provider/list-context"
+import EditNewsModal from "@/Components/modal/submit/edit/edit-news-modal"
 
 
 const AdminNewsAnnouncements = (props) => {
-    const [tab, setTab] = useState('news')
+    const [tab, setTab] = useState('news'),
+          [newsList, setNewsList] = useState(props.news_list),
+          [announcementList, setAnnouncementList] = useState(props.announcement_list)
 
     const tabList = [
         ['News', 'news'], 
         ['Announcements', 'announcements']
     ]
+
+    useEffect(() => {
+        const param = new URLSearchParams(window.location.search).get('page')
+        setTab((param != 'news' && param != null) ? 'announcements' : 'news')
+    }, [])
 
     return (
         <AuthLayout>
@@ -52,7 +61,7 @@ const AdminNewsAnnouncements = (props) => {
                         transition={{ duration: 0.25, ease: "easeOut" }}
                         className="grid gap-5"
                     >
-                        <News list={props.news_list} />
+                        <News list={newsList} raw_list={props.news_list} setter={setNewsList} />
                     </motion.div>)}
                     {tab === "announcements" && (
                     <motion.div
@@ -63,7 +72,7 @@ const AdminNewsAnnouncements = (props) => {
                         transition={{ duration: 0.25, ease: "easeOut" }}
                         className="grid gap-5"
                     >
-                        <Announcements list={props.announcement_list} />
+                        <Announcements list={announcementList} raw_list={props.announcement_list} setter={setAnnouncementList} />
                     </motion.div>)}
                 </AnimatePresence>
             </div>
@@ -71,17 +80,40 @@ const AdminNewsAnnouncements = (props) => {
     )
 }
 
-const News = ({ list }) => {
+const News = ({ list, raw_list, setter }) => {
     const [addNewsModal, openAddNewsModal] = useState(false)
+    const [editNewsModal, openEditNewsModal] = useState(false)
+    const [data, setData] = useState(null)
+
+
+    const openEditNews = (d) => {
+        setData(d)
+        openEditNewsModal(true)
+    }
     return (
         <div className="grid gap-5">
             <AddNewsModal
                 open={addNewsModal}
                 onClose={() => openAddNewsModal(!addNewsModal)}
+                setter={setter}
+            />
+            <EditNewsModal
+                open={editNewsModal}
+                onClose={() => openEditNewsModal(!editNewsModal)}
+                prevData={data}
+                setter={setter}
             />
             <div className="flex justify-between">
                 <div className="w-[25rem]">
-                    <SearchBar />
+                    <SearchBar
+                        placeholder="Search News"
+                        onSearch={(e) => {
+                            const raw = raw_list
+                            const val = e.target.value.toLowerCase()
+
+                            setter((val != '') ? list.filter((el, _) => el.title.toLowerCase().includes(val)) : raw)
+                        }}
+                    />
                 </div>
                 <div className="flex-shrink-0">
                     <NormalBtn
@@ -92,23 +124,34 @@ const News = ({ list }) => {
                 </div>
             </div>
             <div>
-                <NewsList list={list} />
+                <ListProvider setter={setter} editInfo={openEditNews}>
+                    <NewsList list={list} />
+                </ListProvider>
             </div>
         </div>
     )
 }
 
-const Announcements = ({ list }) => {
+const Announcements = ({ list, raw_list, setter }) => {
     const [addAnnouncementModal, openAddAnnouncementModal] = useState(false)
     return (
         <div className="grid gap-5">
             <AddAnnouncementModal
                 open={addAnnouncementModal}
                 onClose={() => openAddAnnouncementModal(!addAnnouncementModal)}
+                setter={setter}
             />
             <div className="flex justify-between">
                 <div className="w-[25rem]">
-                    <SearchBar />
+                    <SearchBar
+                        placeholder="Search Announcement"
+                        onSearch={(e) => {
+                            const raw = raw_list
+                            const val = e.target.value.toLowerCase()
+
+                            setter((val != '') ? list.filter((el, _) => el.title.toLowerCase().includes(val)) : raw)
+                        }}
+                    />
                 </div>
                 <div className="flex-shrink-0">
                     <NormalBtn
@@ -119,7 +162,9 @@ const Announcements = ({ list }) => {
                 </div>
             </div>
             <div>
-                <AnnouncementList list={list} />
+                <ListProvider setter={setter}>
+                    <AnnouncementList list={list} />
+                </ListProvider>
             </div>
         </div>
     )

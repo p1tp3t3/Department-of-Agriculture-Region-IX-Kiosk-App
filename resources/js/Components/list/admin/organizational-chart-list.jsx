@@ -97,13 +97,6 @@ const Card = ({ data }) => {
                 <div className="flex justify-end gap-2">
                     <div className="flex gap-2 items-center">
                         <button
-                            className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-md
-                                    bg-blue-50 text-blue-700 hover:bg-blue-100 transition"
-                        >
-                            <Pencil className="w-4 h-4" />
-                        </button>
-
-                        <button
                             onClick={handleDelete}
                             className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-md
                                     bg-red-50 text-red-700 hover:bg-red-100 transition"

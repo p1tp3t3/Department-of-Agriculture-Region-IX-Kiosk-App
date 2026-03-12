@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LoaderBtn from "@/Components/button/loader-btn";
 import TextField from "@/Components/input/textfield";
 import AuthLayout from "@/Layouts/auth-layout";
@@ -11,6 +11,7 @@ import { useToast } from "@/context-provider/output-toast-context";
 import { change } from "@/helpers/function";
 import InputList from "@/Components/input/input-list";
 import { ListProvider } from "@/context-provider/list-context";
+import SearchBar from "@/Components/input/search-bar";
 
 const Settings = (props) => {
   const [tab, setTab] = useState("account");
@@ -24,6 +25,7 @@ const Settings = (props) => {
 
   const [data, setData] = useState({
     username: props.auth.user.username,
+    email: props.auth.user.email,
     current_password: '',
     new_password: '',
     confirm_password: ''
@@ -38,6 +40,9 @@ const Settings = (props) => {
   })
 
   const [infoData, setInfoData] = useState({
+    vision: props.settings.vision,
+    mission: props.settings.mission,
+    mandate: props.settings.mandate,
   })
 
   const [contactData, setContactData] = useState({})
@@ -104,6 +109,7 @@ const Settings = (props) => {
             >
                 <PositionSettings
                   list={position_list}
+                  raw_list={props.position_list}
                   setter={setPositionList}
                   data={positionData}
                   setData={setPositionData}
@@ -121,7 +127,9 @@ const Settings = (props) => {
             >
                 <InfoSettings
                   aboutData={aboutData}
+                  infoData={infoData}
                   setAboutData={setAboutData}
+                  setInfoData={setInfoData}
                 />
             </motion.div>)}
         </AnimatePresence>
@@ -146,7 +154,18 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
     password: false,
   });
 
-  const { showToast } = useToast()
+  const { showToast } = useToast(),
+        [common_passwords, setCommonPasswords] = useState([])
+
+    useEffect(() => {
+      fetch("/common-password.txt")
+        .then((res) => res.text())
+        .then((data) => {
+          const lines = data.split(/\r?\n/).filter(Boolean);
+          setCommonPasswords(new Set(lines))
+        })
+        .catch((x) => console.log(x));
+    }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -185,8 +204,39 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
     }).send();
   };
 
+  const handleEmailSubmit = (e) => {
+    e.preventDefault()
+
+    const formData = new FormData()
+
+    formData.append('email', data.email)
+    if(submit.email) return
+    setSubmit((prev) => ({ ...prev, email: true }));
+
+    new APICall({
+      link: "/settings/account/email/update",
+      data: formData,
+      onSuccess: () => {
+        showToast('New Email Has Been Updated Successfully', 'success')
+        setSubmit((prev) => ({ ...prev, email: false }));
+      },
+      onError: () => {
+        showToast('There Was An Error While Updating New Email', 'error')
+        setSubmit((prev) => ({ ...prev, email: false }));
+      }
+    }).send();
+  }
+
   const handlePasswordSubmit = (e) => {
     e.preventDefault();
+
+    if(common_passwords.has(data.new_password)) {
+      setErr((prev) => ({
+        ...prev,
+        new_password: "This Password Is Too Common. Please Try New Password.",
+      }));
+      return
+    }
 
     if (data.new_password !== data.confirm_password) {
       setErr((prev) => ({
@@ -198,30 +248,36 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
 
     setSubmit((prev) => ({ ...prev, password: true }));
 
-    new APICall(
-      "/settings/account/password/update",
-      "post",
-      {
+    new APICall({
+      link: "/settings/account/password/update",
+      data: {
         current_password: data.current_password,
         new_password: data.new_password,
+        confirm_password: data.confirm_password
       },
-      null,
-      () => {
-        setSubmit((prev) => ({ ...prev, password: false }));
-      },
-      (err) => {
+      onSuccess: () => {
+        showToast('New Password Has Been Updated Successfully', 'success')
         setSubmit((prev) => ({ ...prev, password: false }));
         setErr((prev) => ({
           ...prev,
-          current_password: err.response.data,
+          current_password: '',
+          new_password: '',
+        }));
+      },
+      onError: (err) => {
+        setSubmit((prev) => ({ ...prev, password: false }));
+        setErr((prev) => ({
+          ...prev,
+          current_password: err.response.data.current_password,
+          new_password: err.response.data.new_password,
         }));
       }
-    ).send();
+    }).send();
   };
 
   return (
     <Section title="Account Settings">
-      <div className="flex gap-5">
+      <div className="grid gap-5">
         {/* Username */}
         <div className="w-full">
           <b>Change Username</b>
@@ -243,7 +299,30 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
             </div>
           </form>
         </div>
-
+        {/*
+        <hr />
+        <div className="w-full">
+          <b>Change Email</b>
+          <form onSubmit={handleEmailSubmit} className="mt-4 grid gap-5">
+            <TextField
+              label="Email"
+              name="email"
+              type="email"
+              plc={authUser.email}
+              val={data.email}
+              onChange={handleChange}
+              err={err.email}
+            />
+            <div className="flex justify-end">
+              <LoaderBtn
+                label="Save Changes"
+                variant="green"
+                load={submit.email}
+              />
+            </div>
+          </form>
+        </div>
+         */}
         <div className="bg-gray-200 w-[1px]" />
 
         {/* Password */}
@@ -287,7 +366,7 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
   );
 };
 
-const PositionSettings = ({ list, setter, data, setData }) => {
+const PositionSettings = ({ list, raw_list, setter, data, setData }) => {
 
     const { showToast } = useToast()
     const [submit, setSubmit] = useState(false)
@@ -340,6 +419,17 @@ const PositionSettings = ({ list, setter, data, setData }) => {
                 </div>
                 <hr />
                 <div>
+                  <SearchBar
+                    onSearch={(e) => {
+                      const raw = raw_list
+                      const val = e.target.value.toLowerCase()
+
+                      setter((val != '') ? raw.filter((el, _) => el.name.toLowerCase().includes(val)) : raw)
+                    }}
+                  />
+                </div>
+                <hr />
+                <div>
                     <ListProvider setter={setter}>
                       <PositionList list={list} />
                     </ListProvider>
@@ -351,7 +441,9 @@ const PositionSettings = ({ list, setter, data, setData }) => {
 
 const InfoSettings = ({
   aboutData, 
+  infoData,
   setAboutData,
+  setInfoData,
 }) => {
 
     const [submit, setSubmit] = useState({
@@ -455,39 +547,48 @@ const InfoSettings = ({
                     <b>Change Vision, Mission AND Mandate</b>
                     <div>
                         <div className="grid gap-5">
-                            <form onSubmit={(e) => handleSubmit('vision', e)} className="w-full flex gap-5 items-end">
+                            <form onSubmit={(e) => handleSubmit('vision', e)} className="w-full grid gap-5 items-end">
                               <div className="w-full">
-                                <TextField
-                                  label="Vision"
-                                  type="file"
+                                <TextArea 
+                                  label="Vision" 
+                                  plc="Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae excepturi dolore amet, expedita repudiandae ducimus blanditiis quaerat voluptatem voluptates libero earum accusamus, maxime sunt nihil atque ipsum modi quis placeat." 
+                                  rows={10} 
                                   name='vision'
+                                  val={infoData.vision}
+                                  onChange={(e) => change(e, setInfoData)}
                                 />
                               </div>
-                              <div className="flex-shrink-0">
+                              <div className="flex-shrink-0 justify-self-end">
                                 <LoaderBtn label="Save Changes" variant="green" load={submit.vision} />
                               </div>
                             </form>
-                            <form onSubmit={(e) => handleSubmit('mission', e)} className="w-full flex gap-5 items-end">
+                            <form onSubmit={(e) => handleSubmit('mission', e)} className="w-full grid gap-5 items-end">
                               <div className="w-full">
-                                <TextField
-                                  label="Mission"
-                                  type="file"
+                                <TextArea 
+                                  label="Mission" 
+                                  plc="Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae excepturi dolore amet, expedita repudiandae ducimus blanditiis quaerat voluptatem voluptates libero earum accusamus, maxime sunt nihil atque ipsum modi quis placeat." 
+                                  rows={10} 
                                   name='mission'
+                                  val={infoData.mission}
+                                  onChange={(e) => change(e, setInfoData)}
                                 />
                               </div>
-                              <div className="flex-shrink-0">
+                              <div className="flex-shrink-0 justify-self-end">
                                 <LoaderBtn label="Save Changes" variant="green" load={submit.mission} />
                               </div>
                             </form>
-                            <form onSubmit={(e) => handleSubmit('mandate', e)} className="w-full flex gap-5 items-end">
+                            <form onSubmit={(e) => handleSubmit('mandate', e)} className="w-full grid gap-5 items-end">
                               <div className="w-full">
-                                <TextField
-                                  label="Mandate"
-                                  type="file"
+                                <TextArea 
+                                  label="Mandate" 
+                                  plc="Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae excepturi dolore amet, expedita repudiandae ducimus blanditiis quaerat voluptatem voluptates libero earum accusamus, maxime sunt nihil atque ipsum modi quis placeat." 
+                                  rows={10} 
                                   name='mandate'
+                                  val={infoData.mandate}
+                                  onChange={(e) => change(e, setInfoData)}
                                 />
                               </div>
-                              <div className="flex-shrink-0">
+                              <div className="flex-shrink-0 justify-self-end">
                                 <LoaderBtn label="Save Changes" variant="green" load={submit.mandate} />
                               </div>
                             </form>

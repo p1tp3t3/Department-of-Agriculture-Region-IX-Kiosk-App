@@ -31,7 +31,6 @@ const TextField = ({
       <div className="relative w-full">
         <input
           type={inputType}
-          required
           placeholder={plc}
           name={name}
           value={val}

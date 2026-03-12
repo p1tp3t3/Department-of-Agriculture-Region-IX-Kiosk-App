@@ -15,7 +15,7 @@ import {
 
 const ClientSideBar = ({ type = null }) => {
     return (
-        <aside className="h-screen sticky top-0 w-[16rem] flex-shrink-0 bg-gradient-to-b from-[#1B4332] via-[#2D6A4F] to-[#40916C] text-gray-300 flex flex-col border-r border-white/5 gap-5">
+        <aside className="h-screen sticky top-0 z-10 w-[16rem] flex-shrink-0 bg-gradient-to-b from-[#1B4332] via-[#2D6A4F] to-[#40916C] text-gray-300 flex flex-col border-r border-white/5 gap-5">
 
           <div className="">
               <div className="mt-auto px-6 py-9 border-b border-white/5 flex items-center gap-3">

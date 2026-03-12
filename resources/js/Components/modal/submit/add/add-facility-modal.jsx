@@ -1,65 +1,92 @@
 import TextField from "@/Components/input/textfield"
 import ModalUp from "../../effect/modal-up"
-import DropDownField from "@/Components/input/dropdown"
 import LoaderBtn from "@/Components/button/loader-btn"
 import TextArea from "@/Components/input/textarea"
 import { useState } from "react"
 import { APICall } from "@/helpers/api-caller"
+import { useToast } from "@/context-provider/output-toast-context"
 
 const AddFacilityModal = (props) => {
+    const { showToast } = useToast()
+    const [submit, setSubmit] = useState(false)
+    const [formKey, setFormKey] = useState(0)
 
-    const [data, setData] = useState({
+    const initialData = {
+        name: '',
+        building_id: props.building_id,
+        floor_id: props.floor_id,
+        picture: '',
+        description: ''
+    }
+
+    const [data, setData] = useState(initialData)
+
+    const resetForm = () => {
+        setData({
             name: '',
             building_id: props.building_id,
             floor_id: props.floor_id,
             picture: '',
             description: ''
-          })
+        })
+        setFormKey((prev) => prev + 1)
+    }
+
     const handleSubmit = (e) => {
         e.preventDefault()
+        if (submit) return
 
-        const formData = new FormData();
+        const formData = new FormData()
 
         Object.entries(data).forEach(([key, value]) => {
             if (value !== null && value !== "") {
-                formData.append(key, value);
+                formData.append(key, value)
             }
-        });
-        
+        })
+
+        setSubmit(true)
+
         new APICall({
             link: '/floor-directory/facility/add',
             data: formData,
-            onSuccess: () => console.log('success'),
-            onError: (e) => console.log(e.response.data),
-        }).send()
+            method: 'POST',
+            setter: (e) => props.setter(e.list),
+            onSuccess: () => {
+                showToast('New Facility Has Been Created Successfully', 'success')
+                setSubmit(false)
+                resetForm()
+                props.onClose(!props.open)
+            },
+            onError: () => {
+                showToast('There Was An Error While Creating New Facility', 'error')
+                setSubmit(false)
+            },
+        }).fetch()
     }
-    
+
     const handleChange = (e) => {
-        const { name, type, value, checked, files } = e.target;
+        const { name, type, value, checked, files } = e.target
 
         setData((prev) => ({
             ...prev,
             [name]:
-            type === "checkbox"
-                ? checked
-                : type === "file"
-                ? files?.[0] || null
-                : value,
-        }));
-    };
-
-    
+                type === "checkbox"
+                    ? checked
+                    : type === "file"
+                    ? files?.[0] || null
+                    : value,
+        }))
+    }
 
     return (
         <ModalUp
-
             title='Add New Facility'
             open={props.open}
-            onClose={props.onClose}
+            onClose={() => props.onClose(!props.open)}
             modaClassName="w-[40rem]"
         >
             <div>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} key={formKey}>
                     <div className="grid gap-5">
                         <TextField
                             label="Facility Name"
@@ -82,8 +109,7 @@ const AddFacilityModal = (props) => {
                             val={data.description}
                             onChange={handleChange}
                         />
-
-                        <LoaderBtn label='Create' variant="green" />
+                        <LoaderBtn label='Create' variant="green" load={submit} />
                     </div>
                 </form>
             </div>

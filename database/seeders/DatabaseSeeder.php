@@ -53,7 +53,7 @@ class DatabaseSeeder extends Seeder
         */
         #Facility::factory(25)->create();
         #Employee::factory(40)->create();
-        #Service::factory(35)->create();
+        #Service::factory(5)->create();
         #News::factory(10)->create();
         #Announcement::factory(20)->create();
         /*

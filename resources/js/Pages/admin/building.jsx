@@ -16,7 +16,8 @@ const Building = (props) => {
         <AuthLayout>
             <AddBuildingModal
                 open={addBuildingModal}
-                onClose={() => setAddBuildingModal(!addBuildingModal)}
+                onClose={setAddBuildingModal}
+                setter={setBuildingList}
             />
             <div className="grid gap-6">
                 <h1 className="text-2xl font-semibold">Manage Buildings</h1>
@@ -24,7 +25,15 @@ const Building = (props) => {
                     {/* Toolbar */}
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="w-[15rem]">
-                            <SearchBar placeholder="Search by ID / Name" />
+                            <SearchBar 
+                                placeholder="Search Building"
+                                onSearch={(e) => {
+                                    const raw = props.building_list
+                                    const v = e.target.value.toLowerCase()
+
+                                    setBuildingList((v != '') ? raw.filter((el, _) => el.name.toLowerCase().includes(v)) : raw)
+                                }}
+                            />
                         </div>
 
                         {/* Create Dropdown */}

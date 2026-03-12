@@ -7,6 +7,7 @@ use App\Models\Building;
 use App\Models\Employee;
 use App\Models\Facility;
 use App\Models\Floor;
+use App\Models\Service;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -79,30 +80,23 @@ class BuildingController extends Controller
 
     public function update(Request $request) {
         $request->validate([
-            'floor_list' => 'nullable|array',
-            'floor_list.*' => 'required|string|max:255',
+            'file' => 'required',
+            'id' => 'required'
         ]);
+        $file = $request->file('file');
+        $id = Crypt::decrypt($request->id);
+        $fileName = "building_" . uniqid() . "." . $file->getClientOriginalExtension();
+        $building = Building::where('id', $id);
+        $oldPic = $building->first()->picture;
 
-        DB::beginTransaction();
-        try {
-            // Save floors
-            if ($request->has('floor_list')) {
-                foreach ($request->floor_list as $floor) {
-                    Floor::updateOrInsert(
-                        ['id' => $floor['id']],
-                        ['building_id' => $request->building_id, 'name' => ucwords($floor['name'])]
-                    );
-                }
-            }
-            DB::commit();
-        }catch(\Throwable $e) {
-            DB::rollBack();
+        File::delete(public_path("images/building/$oldPic"));
+        $building->update([ 'picture' => $fileName ]);
+        File::put(public_path("images/building/$fileName"), $file->getContent());
 
-            return response()->json([
-                'message' => 'There Was An Error In Updating Building',
-                'error' => $e->getMessage()
-            ], 400);
-        }
+        return response()->json([
+            'message' => 'Selected Building Picture Has Been Updated Successfully',
+            'list' => self::get_building()
+        ]);
     }
 
     public function destroy(Request $request) {
@@ -110,7 +104,6 @@ class BuildingController extends Controller
         $building = Building::where('id', $buildingId);
 
         self::delete_facility_picture($buildingId, 'building');
-        self::delete_employee_profile($buildingId, 'building');
         $building->delete();
         return response()->json([
             'message' => 'Selected Building Deleted Successfully',
@@ -123,11 +116,15 @@ class BuildingController extends Controller
                              ->whereHas($relation, function($q) use($id) {
                                 $q->where('id', $id);
                              })->get()->map(function($d) {
-                                return [ 'picture' => $d->picture ];
+                                return [ 'picture' => $d->picture, 'id' => $d->id ];
                             });
 
-        foreach($facility as $p)
+        foreach($facility as $p) {
+            self::delete_services_file($p['id']);
+            self::delete_employee_profile($p['id'], 'facility');
             File::delete(public_path("images/facility/{$p['picture']}"));
+        }
+
     }
     private function delete_employee_profile($id, $relation) {
         $employees = Employee::with($relation)
@@ -140,13 +137,19 @@ class BuildingController extends Controller
         foreach($employees as $p)
             File::delete(public_path("images/profile-pic/{$p['profile_picture']}"));
     }
+    private function delete_services_file($id) {
+        $services = Service::where('facility_id', $id)->get()->toArray();
+        foreach($services as $s)
+            File::delete(public_path("services/{$s['pdf_file']}"));
+    }
     public function get_building() {
-        return Building::with('floor')->latest('created_at')->get()->map(function($d) {
+        return Building::with('floor')->get()->map(function($d) {
             return [
                 'id' => Crypt::encrypt($d->id),
                 'name' => $d->name,
+                'picture' => $d->picture,
                 'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
-                'floor' => $d->floor->map(function($f) {
+                'floor' => $d->floor->sortByDesc('name')->values()->map(function($f) {
                     return [
                         'id' => Crypt::encrypt($f->id),
                         'name' => $f->name,

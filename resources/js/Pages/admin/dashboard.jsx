@@ -8,7 +8,8 @@ import {
   CircleQuestionMark,
   Box,
   UserSquareIcon,
-  Contact
+  Contact,
+  Megaphone
 } from "lucide-react";
 
 const DashBoard = (props) => {
@@ -39,9 +40,15 @@ const DashBoard = (props) => {
     },
     {
       icon: <Newspaper className="w-5 h-5" />,
-      label: "Total News & Announcements",
-      count: props.news_announcements,
-      route: "/news-and-announcements",
+      label: "Total News",
+      count: props.news,
+      route: "/news-and-announcements?page=news",
+    },
+    {
+      icon: <Megaphone className="w-5 h-5" />,
+      label: "Total Announcements",
+      count: props.announcements,
+      route: "/news-and-announcements?page=announcement",
     },
     {
       icon: <Calendar className="w-5 h-5" />,
@@ -54,12 +61,6 @@ const DashBoard = (props) => {
       label: "Total FAQs",
       count: props.faqs,
       route: "/faqs",
-    },
-    {
-      icon: <Contact className="w-5 h-5" />,
-      label: "Total Contacts",
-      count: props.contacts,
-      route: "/contacts",
     },
   ];
 

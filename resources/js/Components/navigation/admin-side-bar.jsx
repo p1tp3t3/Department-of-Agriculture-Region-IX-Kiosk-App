@@ -118,11 +118,6 @@ const NavInfo = () => {
       icon: <HelpCircle className="w-5 h-5" />,
     },
     {
-      label: "Contacts",
-      route: "/contacts",
-      icon: <Contact className="w-5 h-5" />,
-    },
-    {
       label: "Settings",
       route: "/settings",
       icon: <Settings className="w-5 h-5" />,

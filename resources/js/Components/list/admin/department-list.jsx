@@ -1,9 +1,10 @@
-import { Building2, User2, Users2, Pencil, Trash2  } from "lucide-react";
+import { Building2, Users2, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import ListContext from "@/context-provider/list-context";
-import { useContext } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/context-provider/output-toast-context";
 import { useConfirm } from "@/context-provider/confirmation-context";
+import { APICall } from "@/helpers/api-caller";
 
 const listVariants = {
   hidden: { opacity: 0 },
@@ -24,29 +25,123 @@ const cardVariants = {
   },
 };
 
-const DepartmentList = ({ list }) => {
+const DepartmentList = ({ list = [] }) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  const totalPages = Math.ceil(list.length / itemsPerPage);
+
+  useEffect(() => {
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(totalPages);
+    }
+    if (list.length === 0) {
+      setCurrentPage(1);
+    }
+  }, [list.length, currentPage, totalPages]);
+
+  const paginatedList = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    return list.slice(start, end);
+  }, [list, currentPage]);
+
+  const goToPage = (page) => {
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
+  };
     
-    return (
-        <motion.div
-            variants={listVariants}
-            initial="hidden"
-            animate="show"
-            className="grid md:grid-cols-2 gap-4 pr-2"
-        >
-            {list.map((e, i) => <Card data={e} />)}
-        </motion.div>
-    )
+  return (
+    <div className="grid gap-4">
+      <motion.div
+        variants={listVariants}
+        initial="hidden"
+        animate="show"
+        className="grid md:grid-cols-2 gap-4 pr-2"
+      >
+        {paginatedList.map((e, i) => <Card key={i} data={e} />)}
+      </motion.div>
+
+      {list.length > 0 && (
+        <div className="flex items-center justify-between pt-2">
+          <p className="text-sm text-gray-500">
+            Showing{" "}
+            <span className="font-medium text-gray-700">
+              {(currentPage - 1) * itemsPerPage + 1}
+            </span>{" "}
+            to{" "}
+            <span className="font-medium text-gray-700">
+              {Math.min(currentPage * itemsPerPage, list.length)}
+            </span>{" "}
+            of <span className="font-medium text-gray-700">{list.length}</span>
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="p-2 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft size={16} />
+            </button>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+              <button
+                key={page}
+                onClick={() => goToPage(page)}
+                className={`px-3 py-1.5 rounded-md text-sm border transition ${
+                  currentPage === page
+                    ? "bg-green-600 text-white border-green-600"
+                    : "border-gray-200 text-gray-700 hover:bg-gray-100"
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            <button
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="p-2 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 
 const Card = ({ data }) => {
-  const { showConfirm } = useConfirm()
+  const { showConfirm } = useConfirm(),
+        { setter, editInfo }  = useContext(ListContext),
+        { showToast } = useToast()
 
   const handleDelete = () => {
     showConfirm({
       title: "Delete " + data.name,
       message: `All Employees linked to ${data.name} will be deleted. Continue?`,
-      onProceed: () => alert("test delete"),
+      onProceed: ({ done, setLoading }) => {
+        setLoading(true)
+        new APICall({
+          link: '/floor-directory/facility/delete',
+          method: 'POST',
+          data: { building_id: data.building_id, facility_id: data.facility_id, floor_id: data.floor_id },
+          setter: (e) => setter(e.list),
+          onSuccess: () => {
+            showToast('Selected Facility Has Been Deleted Successfully', 'success')
+            setLoading(false)
+            done()
+          },
+          onError: () => {
+            showToast('There Was An Error While Deleting Selected Facility', 'error')
+            setLoading(false)
+            done()
+          }
+        }).fetch()
+      },
     })
   }
 
@@ -86,7 +181,10 @@ const Card = ({ data }) => {
           "
           onClick={(e) => e.stopPropagation()}
         >
-          <button className="p-2 bg-white/90 rounded-lg shadow text-gray-700 hover:text-green-600 transition">
+          <button 
+            className="p-2 bg-white/90 rounded-lg shadow text-gray-700 hover:text-green-600 transition"
+            onClick={() => editInfo(data)}
+          >
             <Pencil className="w-4 h-4" />
           </button>
 
@@ -137,8 +235,5 @@ const Card = ({ data }) => {
     </motion.div>
   )
 }
-
-
-
 
 export default DepartmentList

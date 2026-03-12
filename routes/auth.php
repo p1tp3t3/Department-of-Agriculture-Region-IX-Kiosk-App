@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Auth\BuildingController;
 use App\Http\Controllers\Auth\ContactController;
-use App\Http\Controllers\Auth\DepartmentController;
 use App\Http\Controllers\Auth\EmployeeController;
 use App\Http\Controllers\Auth\EventController;
 use App\Http\Controllers\Auth\FaqController;
@@ -11,7 +10,6 @@ use App\Http\Controllers\Auth\NewsAnnouncementsController;
 use App\Http\Controllers\Auth\OrganizationalChartController;
 use App\Http\Controllers\Auth\ServiceController;
 use App\Http\Controllers\Auth\SettingsController;
-use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 
@@ -38,18 +36,22 @@ Route::middleware('auth')->group(function() {
         [ 'route' => '/employee/add', 'func' => [EmployeeController::class, 'store'] ],
         [ 'route' => '/employee/update', 'func' => [EmployeeController::class, 'update'] ],
         [ 'route' => '/employee/delete', 'func' => [EmployeeController::class, 'destroy'] ],
+        [ 'route' => '/employee/delete/bulk', 'func' => [EmployeeController::class, 'destroy_all'] ],
 
         [ 'route' => '/service/add', 'func' => [ServiceController::class, 'store'] ],
         [ 'route' => '/service/update', 'func' => [ServiceController::class, 'update'] ],
         [ 'route' => '/service/delete', 'func' => [ServiceController::class, 'destroy'] ],
+        [ 'route' => '/service/delete/bulk', 'func' => [ServiceController::class, 'destroy_all'] ],
 
         [ 'route' => '/news/add', 'func' => [NewsAnnouncementsController::class, 'store_news'] ],
         [ 'route' => '/news/update', 'func' => [NewsAnnouncementsController::class, 'update_news'] ],
         [ 'route' => '/news/delete', 'func' => [NewsAnnouncementsController::class, 'destroy_news'] ],
+        [ 'route' => '/news/delete/bulk', 'func' => [NewsAnnouncementsController::class, 'destroy_all_news'] ],
 
         [ 'route' => '/announcement/add', 'func' => [NewsAnnouncementsController::class, 'store_announcement'] ],
         [ 'route' => '/announcement/update', 'func' => [NewsAnnouncementsController::class, 'update_announcement'] ],
         [ 'route' => '/announcement/delete', 'func' => [NewsAnnouncementsController::class, 'destroy_announcement'] ],
+        [ 'route' => '/announcement/delete/bulk', 'func' => [NewsAnnouncementsController::class, 'destroy_all_announcement'] ],
 
         [ 'route' => '/event/add', 'func' => [EventController::class, 'store'] ],
         [ 'route' => '/event/update', 'func' => [EventController::class, 'update'] ],
@@ -59,6 +61,7 @@ Route::middleware('auth')->group(function() {
         [ 'route' => '/faqs/add', 'func' => [FaqController::class, 'store'] ],
         [ 'route' => '/faqs/update', 'func' => [FaqController::class, 'update'] ],
         [ 'route' => '/faqs/delete', 'func' => [FaqController::class, 'destroy'] ],
+        [ 'route' => '/faqs/delete/bulk', 'func' => [FaqController::class, 'destroy_all'] ],
 
         [ 'route' => '/contact/add', 'func' => [ContactController::class, 'store'] ],
         [ 'route' => '/contact/update', 'func' => [ContactController::class, 'update'] ],

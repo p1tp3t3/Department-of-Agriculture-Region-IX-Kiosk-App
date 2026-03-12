@@ -32,7 +32,6 @@ const EditEmployeeModal = (props) => {
         if(props.data != null) {
             setData((prev) => ({ ...prev, 
                 profile_picture: `/images/profile-pic/${props.data.profile_picture}`,
-                id_number: props.data.id_number,
                 first_name: props.data.first_name,
                 middle_name: props.data.middle_name,
                 last_name: props.data.last_name,
@@ -56,17 +55,22 @@ const EditEmployeeModal = (props) => {
                 formData.append(key, value);
             }
         });
-        formData.append('profile_picture', rawFile)
+        formData.append('id', props.data.id_number)
+        if(rawFile) formData.append('profile_picture', rawFile)
+        else formData.delete('profile_picture')
+        
 
         if(!submit) {
             setSubmit(true)
             new APICall({
                 link: '/employee/update',
                 data: formData,
+                method: 'POST',
+                setter: (e) => props.setter(e.list),
                 onSuccess: success,
                 onError: error,
             })
-            .send()
+            .fetch()
         }
     }
 
@@ -75,7 +79,7 @@ const EditEmployeeModal = (props) => {
         setSubmit(false)
     }
     const error = (e) => {
-        showToast(e.response.data, 'success')
+        showToast('There Was An Error While Updating Selected Employee', 'error')
         setSubmit(false)
     }
 
@@ -99,14 +103,6 @@ const EditEmployeeModal = (props) => {
                             />
                         </div>
                         <div className="grid gap-5">
-                            <TextField
-                                label='ID No.'
-                                plc='R-1223'
-                                variant="yellow"
-                                onChange={handleChange}
-                                val={data.id_number}
-                                name='id_number'
-                            />
                             <div className="flex gap-5 w-full">
                                 <div className="w-full">
                                     <TextField
@@ -155,7 +151,7 @@ const EditEmployeeModal = (props) => {
                                 />
                             </div>
                         </div>
-                        <LoaderBtn label='Create' variant="green" load={submit} />
+                        <LoaderBtn label='Save Changes' variant="green" load={submit} />
                     </div>
                 </div>
             </form>

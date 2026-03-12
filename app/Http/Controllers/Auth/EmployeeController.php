@@ -73,7 +73,49 @@ class EmployeeController extends Controller
     }
 
     public function update(Request $request) {
+        DB::beginTransaction();
+        try {
+            $data = [
+                'first_name' => $request->first_name,
+                'middle_name' => $request->middle_name,
+                'last_name' => $request->last_name,
+                'position_id' => $request->position,
+                'facility_id' => $request->department
+            ];
 
+            $pictureFilePath = '';
+            $pictureFileName = '';
+            $employee = Employee::where('id_number', $request->id);
+            if($request->has('profile_picture')) {
+                global $pictureFilePath;
+                global $pictureFileName;
+
+                $profilePictureFolder = public_path('images/profile-pic');
+                $picture = $request->file('profile_picture');
+                $pictureName = 'profile_' . uniqid() . '.jpg';
+                $oldPicture = $employee->first()->profile_picture;
+                $pictureFilePath = "$profilePictureFolder/$pictureName";
+                $pictureFileName = $pictureName;
+
+                File::delete($profilePictureFolder . '/' . $oldPicture);
+                File::put($pictureFilePath, $picture->getContent());
+                $data = array_merge($data, [ 'profile_picture' => $pictureName ]);
+            }
+
+            $employee->update($data);
+            DB::commit();
+            return response()->json([
+                'message' => 'Selected Employee Has Been Updated Successfully',
+                'list' => self::get_employees()
+            ]);
+        }catch(Exception $x) {
+            DB::rollBack();
+            File::delete($pictureFilePath);
+            return response()->json([
+                'message' => 'There Was An Error While Updating Selected Employee',
+                'error' => $x->getMessage()
+            ], 500);
+        }
     }
 
     public function destroy(Request $request) {
@@ -86,8 +128,23 @@ class EmployeeController extends Controller
             'list' => self::get_employees()
         ]);
     }
+    
+    public function destroy_all(Request $request) {
+        $idList = $request->ids;
+        $employee = Employee::whereIn('id_number', $idList);
+        
+        foreach($employee->get()->toArray() as $e)
+            File::delete(public_path("images/profile-pic/{$e['profile_picture']}"));
+        $employee->delete();
+
+        return response()->json([
+            'message' => 'Selected Employee/s Has Been Deleted Successfully',
+            'list' => self::get_employees()
+        ]);
+    }
+
     public function generate_profile_picture($sex) {
-        $key = 'tXInTzEb1j3w0U1sEosQn6vWS7wfFmW53IihHaZ2jL2GkNYpKDKRZqKf'; // safer than hardcoding
+        $key = env('PEXELS_API_KEY'); // safer than hardcoding
 
         $api = Http::withoutVerifying()
             ->withHeaders(['Authorization' => $key])
@@ -124,7 +181,7 @@ class EmployeeController extends Controller
         return $fileName;
     }
     public function get_employees() {
-        return Employee::with(['position', 'department'])
+        return Employee::with(['position', 'facility'])
                              ->latest('created_at')
                              ->get()
                              ->map(function ($d) {
@@ -136,8 +193,8 @@ class EmployeeController extends Controller
                                      'profile_picture' => $d->profile_picture,
                                      'position' => $d->position->name,
                                      'position_id' => $d->position->id,
-                                     'department' => $d->department->name,
-                                     'department_id' => $d->department->id,
+                                     'department' => $d->facility->name,
+                                     'department_id' => $d->facility->id,
                                  ];     
                              });
     }

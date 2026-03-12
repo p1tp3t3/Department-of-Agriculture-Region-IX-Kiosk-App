@@ -8,10 +8,6 @@ const SearchBar = ({
 }) => {
   const [query, setQuery] = useState("");
 
-  const handleSearch = () => {
-    if (!onSearch) return;
-    onSearch(query.trim());
-  };
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
@@ -35,8 +31,7 @@ const SearchBar = ({
 
       <input
         type="text"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={onSearch}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         className="

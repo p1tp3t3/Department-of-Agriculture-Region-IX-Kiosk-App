@@ -73,7 +73,7 @@ const News = ({ list = [] }) => {
         const width = screen.availWidth
         const height = screen.availHeight
 
-        window.open(`https://zampen.da.gov.ph/?page_id=563`, 'oauth-like-window',
+        window.open(src, 'oauth-like-window',
         `
             width=${width},
             height=${height},

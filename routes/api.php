@@ -16,6 +16,7 @@ $routes = [
     [ 'route' => '/position/list', 'func' => [SettingsController::class, 'get_position'] ],
     [ 'route' => '/floor-directory/{f_id}', 'func' => [FloorDirectoryController::class, 'get_floor'] ],
     [ 'route' => '/event/list/{date}', 'func' => [EventController::class, 'get_event'] ],
+    [ 'route' => '/event/view/{date}', 'func' => [EventController::class, 'get_event_list'] ],
 ];
 
 foreach($routes as $r) Route::get($r['route'], $r['func']);

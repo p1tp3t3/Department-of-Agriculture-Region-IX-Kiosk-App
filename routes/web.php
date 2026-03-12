@@ -9,9 +9,12 @@ use App\Http\Controllers\Auth\FaqController;
 use App\Http\Controllers\Auth\FloorDirectoryController;
 use App\Http\Controllers\Auth\NewsAnnouncementsController;
 use App\Http\Controllers\Auth\OrganizationalChartController;
+use App\Http\Controllers\OTPVerificationController;
 use App\Http\Controllers\Auth\ServiceController;
 use App\Http\Controllers\Auth\SettingsController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\PasswordRecoverController;
+use App\Http\Middleware\OTPVerified;
 use Illuminate\Support\Facades\Route;
 
 
@@ -37,13 +40,20 @@ Route::controller(ClientController::class)->group(function() {
 
     foreach($routes as $r) Route::get($r['route'], $r['func']);
 });
-Route::middleware('guest')->get('/login', [AuthenticatedSessionController::class, 'index'])->name('login');
+Route::middleware('guest')->group(function($r) {
+    $r->get('/login', [AuthenticatedSessionController::class, 'index'])->name('login');
+    $r->get('/otp-verification', [OTPVerificationController::class, 'index'])->name('otp');
+    $r->post('/otp-verification/verify', [OTPVerificationController::class, 'verify'])->name('otp-verify');
+});
 
-Route::post('/log-in', [AuthenticatedSessionController::class, 'store'])
-->name('log-in');
+Route::middleware(['guest', OTPVerified::class])->group(function($r) {
+    $r->get('/password-recovery', [PasswordRecoverController::class, 'index']);
+    $r->post('/password/update', [PasswordRecoverController::class, 'update']);
+});
+
+Route::post('/log-in', [AuthenticatedSessionController::class, 'store'])->name('log-in');
 
 Route::middleware('auth')->group(function() {
-
     $routes = [
         [ 'route' => '/dashboard', 'func' => [DashboardController::class, 'index'] ],
         [ 'route' => '/employee', 'func' => [EmployeeController::class, 'index'] ],

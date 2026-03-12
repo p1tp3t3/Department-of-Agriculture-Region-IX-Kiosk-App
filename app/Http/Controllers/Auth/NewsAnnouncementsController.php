@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\News;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -70,18 +71,80 @@ class NewsAnnouncementsController extends Controller
     }
 
     public function update_news(Request $request) {
+        DB::beginTransaction();
+        try {
+            $request->validate([
+                'description' => 'required',
+                'url' => 'url|required'
+            ]);
+            $news = News::where('id', $request->id);
+            $data = [
+                'short_description' => $request->description,
+                'url' => $request->url
+            ];
+            $picFileName = '';
 
+            if($request->has('picture')) {
+                global $picFileName;
+                $pic = $request->file('picture');
+                $oldPicFile = $news->first()->picture;
+                $picFileName = 'news_' . uniqid() . '.' . $pic->getClientOriginalExtension();
+                
+                File::delete(public_path("images/news/$oldPicFile"));
+                File::put(public_path("images/news/$picFileName"), $pic->getContent());
+                $data = array_merge($data, [
+                    'picture' => $picFileName
+                ]);
+            }
+            $news->update($data);
+            DB::commit();
+            return response()->json([
+                'message' => 'New News Update Has Been Created Successfully',
+                'list' => News::latest('created_at')->get()
+            ]);
+        }catch(\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'There Was An Error While Creating News Update',
+                'error' => $e->getMessage()
+            ], 400);
+        }
     }
 
     public function destroy_news(Request $request) {
-        $news = News::where('id', $request->id);
+        DB::beginTransaction();
+        try {
+            $news = News::where('id', $request->id);
+            $pic = $news->first()->picture;
 
-        File::delete(public_path("images/news/{$news->first()->picture}"));
+            File::delete(public_path("images/news/$pic"));
+            $news->delete();
+
+            DB::commit();
+            return response()->json([
+                'message' => 'Selected News Deleted Successfully',
+                'list' => News::latest('created_at')->get(),
+                'pic' => $pic
+            ]);
+        }catch(Exception $x) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'There as An Error While Deleting Selected News',
+                'error' => $x->getMessage()
+            ], 500);
+        }
+    }
+
+    public function destroy_all_news(Request $request) {
+        $idList = $request->ids;
+        $news = News::whereIn('id', $idList);   
+
+        foreach($news->get()->toArray() as $n)
+            File::delete(public_path("images/news/{$n['picture']}"));
         $news->delete();
-
         return response()->json([
             'message' => 'Selected News Deleted Successfully',
-            'list' => News::latest('created_at')->get()
+            'list' => News::latest('created_at')->get(),
         ]);
     }
 
@@ -114,7 +177,7 @@ class NewsAnnouncementsController extends Controller
 
     }
 
-    public function destroy_announcements(Request $request) {
+    public function destroy_announcement(Request $request) {
         Announcement::where('id', $request->id)->delete();
         return response()->json([
             'message' => 'Selected Announcement Deleted Successfully',
@@ -122,8 +185,17 @@ class NewsAnnouncementsController extends Controller
         ]);   
     }
 
+    public function destroy_all_announcement(Request $request) {
+        $idList = $request->ids;
+        Announcement::whereIn('id', $idList)->delete();   
+        return response()->json([
+            'message' => 'Selected Announcement/s Deleted Successfully',
+            'list' => Announcement::latest('created_at')->get(),
+        ]);
+    }
+
     public function generate_news_picture() {
-        $key = 'tXInTzEb1j3w0U1sEosQn6vWS7wfFmW53IihHaZ2jL2GkNYpKDKRZqKf'; // safer than hardcoding
+        $key = env('PEXELS_API_KEY'); // safer than hardcoding
 
         $api = Http::withoutVerifying()
             ->withHeaders(['Authorization' => $key])

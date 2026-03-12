@@ -31,9 +31,11 @@ const AddAnnouncementModal = (props) => {
         new APICall({
             link: '/announcement/add',
             data: formData,
+            method: 'POST',
+            setter: (e) => props.setter(e.list),
             onSuccess: success,
             onError: error
-        }).send()
+        }).fetch()
     }
 
     const success = () => {
