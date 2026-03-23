@@ -94,12 +94,12 @@ const News = ({ list, raw_list, setter }) => {
         <div className="grid gap-5">
             <AddNewsModal
                 open={addNewsModal}
-                onClose={() => openAddNewsModal(!addNewsModal)}
+                onClose={openAddNewsModal}
                 setter={setter}
             />
             <EditNewsModal
                 open={editNewsModal}
-                onClose={() => openEditNewsModal(!editNewsModal)}
+                onClose={openEditNewsModal}
                 prevData={data}
                 setter={setter}
             />
@@ -138,7 +138,7 @@ const Announcements = ({ list, raw_list, setter }) => {
         <div className="grid gap-5">
             <AddAnnouncementModal
                 open={addAnnouncementModal}
-                onClose={() => openAddAnnouncementModal(!addAnnouncementModal)}
+                onClose={openAddAnnouncementModal}
                 setter={setter}
             />
             <div className="flex justify-between">

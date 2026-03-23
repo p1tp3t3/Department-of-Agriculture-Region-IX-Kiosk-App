@@ -12,13 +12,12 @@ import { useToast } from "@/context-provider/output-toast-context"
 const AddEmployeeModal = (props) => {
     const [file, setFile] = useState(null),
           [rawFile, setRawFile] = useState(null),
-          [submit, setSubmit] = useState(false)
+          [submit, setSubmit] = useState(false),
+          [formKey, setFormKey] = useState(0)
 
+    const { showToast } = useToast()
 
-    const { showToast } = useToast()         
-
-
-    const [data, setData] = useState({
+    const initialData = {
         profile_picture: null,
         id_number: null,
         first_name: null,
@@ -26,45 +25,56 @@ const AddEmployeeModal = (props) => {
         last_name: null,
         position: '',
         department: '',
-    })
+    }
+
+    const [data, setData] = useState(initialData)
 
     const handleChange = (e) => {
         change(e, setData)
     }
 
+    const resetForm = () => {
+        setData(initialData)
+        setFile(null)
+        setRawFile(null)
+        setFormKey((prev) => prev + 1)
+    }
+
     const handleSubmit = (e) => {
         e.preventDefault()
+        if (submit) return
 
-        const formData = new FormData();
+        const formData = new FormData()
 
         Object.entries(data).forEach(([key, value]) => {
             if (value !== null && value !== "") {
-                formData.append(key, value);
+                formData.append(key, value)
             }
-        });
+        })
+
         formData.append('profile_picture', rawFile)
 
-        if(!submit) {
-            setSubmit(true)
-            new APICall({
-                link: '/employee/add',
-                method: 'POST',
-                data: formData,
-                setter: (e) => props.setter(e.list),
-                onSuccess: success,
-                onError: error,
-            })
-            .fetch()
-        }
+        setSubmit(true)
+
+        new APICall({
+            link: '/employee/add',
+            method: 'POST',
+            data: formData,
+            setter: (e) => props.setter(e.list),
+            onSuccess: success,
+            onError: error,
+        }).fetch()
     }
 
     const success = () => {
         showToast('New Employee Has Beed Created Successfully', 'success')
         setSubmit(false)
+        resetForm()
+        props.onClose?.(!props.open)
     }
-    const error = (e) => {
-        console.log(e.response.data)
-        showToast(e.response.data, 'success')
+
+    const error = () => {
+        showToast('There Was An Errr While Creating New Employee', 'error')
         setSubmit(false)
     }
 
@@ -72,10 +82,10 @@ const AddEmployeeModal = (props) => {
         <ModalUp
             open={props.open}
             title="Add New Employee"
-            onClose={props.onClose}
+            onClose={() => props.onClose(!props.open)}
             modaClassName="w-[40rem]"
         >
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} key={formKey}>
                 <div>
                     <div className="grid gap-5">
                         <div>
@@ -87,6 +97,7 @@ const AddEmployeeModal = (props) => {
                                 setFile={setRawFile}
                             />
                         </div>
+
                         <div className="grid gap-5">
                             <TextField
                                 label='ID No.'
@@ -96,6 +107,7 @@ const AddEmployeeModal = (props) => {
                                 val={data.id_number}
                                 name='id_number'
                             />
+
                             <div className="flex gap-5 w-full">
                                 <div className="w-full">
                                     <TextField
@@ -106,6 +118,7 @@ const AddEmployeeModal = (props) => {
                                         val={data.first_name}
                                     />
                                 </div>
+
                                 <div className="w-full">
                                     <TextField
                                         label='Middle Initial / Name'
@@ -113,8 +126,10 @@ const AddEmployeeModal = (props) => {
                                         onChange={handleChange}
                                         name="middle_name"
                                         val={data.middle_name}
+                                        required={false}
                                     />
                                 </div>
+
                                 <div className="w-full">
                                     <TextField
                                         label='Last Name'
@@ -125,6 +140,7 @@ const AddEmployeeModal = (props) => {
                                     />
                                 </div>
                             </div>
+
                             <div>
                                 <DropDownField
                                     def='Select Position'
@@ -134,9 +150,10 @@ const AddEmployeeModal = (props) => {
                                     val={data.position}
                                 />
                             </div>
+
                             <div>
                                 <DropDownField
-                                    def='Select Department'
+                                    def='Select Office'
                                     onChange={handleChange}
                                     name="department"
                                     val={data.department}
@@ -144,6 +161,7 @@ const AddEmployeeModal = (props) => {
                                 />
                             </div>
                         </div>
+
                         <LoaderBtn label='Create' variant="green" load={submit} />
                     </div>
                 </div>

@@ -79,6 +79,7 @@ class FaqController extends Controller
         try {
             $request->validate([
                 'id' => 'required',
+                'question' => 'required|string',
                 'category' => 'required|string',
                 'answer' => 'required|string',
 
@@ -89,6 +90,7 @@ class FaqController extends Controller
 
             $faq = FAQ::where('id', $request->id);
             $faq->update([
+                'question' => $request->question,
                 'category' => $request->category,
                 'answer' => $request->answer,
             ]);

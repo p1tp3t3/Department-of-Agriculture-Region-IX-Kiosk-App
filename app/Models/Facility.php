@@ -11,7 +11,7 @@ class Facility extends Model
     use HasFactory;
 
     public $table = 'facility',
-           $fillable = ['name', 'building_id', 'floor_id', 'picture', 'description'];
+           $fillable = ['name', 'building_id', 'floor_id', 'picture', 'description', 'location'];
 
     public function building() {
         return $this->belongsTo(Building::class, 'building_id', 'id');

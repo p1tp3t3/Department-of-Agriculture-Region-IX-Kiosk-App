@@ -6,12 +6,15 @@ use App\Http\Controllers\Auth\DashboardController;
 use App\Http\Controllers\Auth\EmployeeController;
 use App\Http\Controllers\Auth\EventController;
 use App\Http\Controllers\Auth\FaqController;
+use App\Http\Controllers\Auth\FeedbackController;
 use App\Http\Controllers\Auth\FloorDirectoryController;
+use App\Http\Controllers\Auth\MessageController;
 use App\Http\Controllers\Auth\NewsAnnouncementsController;
 use App\Http\Controllers\Auth\OrganizationalChartController;
 use App\Http\Controllers\OTPVerificationController;
 use App\Http\Controllers\Auth\ServiceController;
 use App\Http\Controllers\Auth\SettingsController;
+use App\Http\Controllers\Auth\SurveyController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\PasswordRecoverController;
 use App\Http\Middleware\OTPVerified;
@@ -36,6 +39,7 @@ Route::controller(ClientController::class)->group(function() {
         [ 'route' => '/overview/event' , 'func' => 'event_index' ],
         [ 'route' => '/overview/faq' , 'func' => 'faq_index' ],
         [ 'route' => '/overview/contact' , 'func' => 'contact_index' ],
+        [ 'route' => '/overview/survey', 'func' => 'survey_index' ]
     ];
 
     foreach($routes as $r) Route::get($r['route'], $r['func']);
@@ -45,6 +49,8 @@ Route::middleware('guest')->group(function($r) {
     $r->get('/otp-verification', [OTPVerificationController::class, 'index'])->name('otp');
     $r->post('/otp-verification/verify', [OTPVerificationController::class, 'verify'])->name('otp-verify');
 });
+
+Route::post('/messages/send', [MessageController::class, 'store']);
 
 Route::middleware(['guest', OTPVerified::class])->group(function($r) {
     $r->get('/password-recovery', [PasswordRecoverController::class, 'index']);
@@ -65,6 +71,7 @@ Route::middleware('auth')->group(function() {
         [ 'route' => '/events', 'func' => [EventController::class, 'index'] ],
         [ 'route' => '/faqs', 'func' => [FaqController::class, 'index'] ],
         [ 'route' => '/faqs/qrcode/file/{id}', 'func' => [FaqController::class, 'get_file'] ],
+        [ 'route' => '/messages', 'func' => [MessageController::class, 'index'] ],
         [ 'route' => '/settings', 'func' => [SettingsController::class, 'index'] ],
         [ 'route' => '/contacts', 'func' => [ContactController::class, 'index'] ],
         [ 'route' => '/logout', 'func' => [AuthenticatedSessionController::class, 'destroy'] ],

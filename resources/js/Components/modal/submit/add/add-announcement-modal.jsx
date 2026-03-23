@@ -9,25 +9,33 @@ import { useToast } from "@/context-provider/output-toast-context"
 
 const AddAnnouncementModal = (props) => {
     const [submit, setSubmit] = useState(false)
-    const [data, setData] = useState({
+
+    const initialData = {
         title: '',
         description: ''
-    })
+    }
+
+    const [data, setData] = useState(initialData)
     const { showToast } = useToast()
+
+    const resetForm = () => {
+        setData(initialData)
+    }
 
     const handleSubmit = (e) => {
         e.preventDefault()
+        if (submit) return
+
         const formData = new FormData()
 
         Object.entries(data).forEach(([key, value]) => {
             if (value !== null && value !== "") {
-                formData.append(key, value);
+                formData.append(key, value)
             }
-        });
+        })
 
-        if(submit) return
-        
         setSubmit(true)
+
         new APICall({
             link: '/announcement/add',
             data: formData,
@@ -41,8 +49,11 @@ const AddAnnouncementModal = (props) => {
     const success = () => {
         showToast('New Announcement Has Been Created Successfully', 'success')
         setSubmit(false)
+        resetForm()
+        props.onClose(!props.open)
     }
-    const error = (e) => {
+
+    const error = () => {
         showToast('There Was An Error While Creating New Announcement', 'error')
         setSubmit(false)
     }
@@ -50,7 +61,7 @@ const AddAnnouncementModal = (props) => {
     return (
         <ModalUp
             open={props.open}
-            onClose={props.onClose}
+            onClose={() => props.onClose(!props.open)}
             title='Add New Announcement'
             modaClassName="w-[30rem]"
         >

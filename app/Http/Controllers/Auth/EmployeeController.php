@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class EmployeeController extends Controller
@@ -74,8 +75,14 @@ class EmployeeController extends Controller
 
     public function update(Request $request) {
         DB::beginTransaction();
+        $pictureFilePath = '';
+        $pictureFileName = '';
+        
         try {
+            $oldId = $request->id;
+            $employee = Employee::where('id_number', $oldId);
             $data = [
+                'id_number' => $request->id_number,
                 'first_name' => $request->first_name,
                 'middle_name' => $request->middle_name,
                 'last_name' => $request->last_name,
@@ -83,9 +90,11 @@ class EmployeeController extends Controller
                 'facility_id' => $request->department
             ];
 
-            $pictureFilePath = '';
-            $pictureFileName = '';
-            $employee = Employee::where('id_number', $request->id);
+            $request->validate([
+                'id_number' => "required",
+                Rule::unique('employee', 'id_number')->ignore($oldId)
+            ]);
+
             if($request->has('profile_picture')) {
                 global $pictureFilePath;
                 global $pictureFileName;
@@ -186,6 +195,7 @@ class EmployeeController extends Controller
                              ->get()
                              ->map(function ($d) {
                                  return [
+                                     'id' => $d->id_number,
                                      'id_number' => $d->id_number,
                                      'first_name' => $d->first_name,
                                      'middle_name' => $d->middle_name,

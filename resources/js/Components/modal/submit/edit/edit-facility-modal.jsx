@@ -6,26 +6,34 @@ import TextArea from "@/Components/input/textarea"
 import { useEffect, useState } from "react"
 import { APICall } from "@/helpers/api-caller"
 import { useToast } from "@/context-provider/output-toast-context"
+import PictureFileInputList from "@/Components/input/picture-file-input-list"
 
 const EditFacilityModal = (props) => {
     const [floor, setFloor] = useState(props.floor),
           [submit, setSubmit] = useState(false),
+          [images, setImages] = useState([]),
           [formKey, setFormKey] = useState(0),
           [data, setData] = useState({
+            name: '',
             building: '',
             floor: '',
             picture: '',
-            description: ''
+            description: '',
+            location: []
           })
 
     useEffect(() => {
         if (props.open && props.data) {
+            const location = props.data.location
             setData({
+                name: props.data.name || '',
                 building: props.data.building_id || '',
                 floor: props.data.floor_id || '',
                 picture: '',
                 description: props.data.description || ''
             })
+            setImages(location != null ? JSON.parse(location).map((el) => `/images/facility-location/${el}`) : [])
+            console.log(location)
 
             setFloor(
                 props.floor.filter((el) => el.building == props.data.building_id)
@@ -39,6 +47,7 @@ const EditFacilityModal = (props) => {
 
     const resetForm = () => {
         setData({
+            name: '',
             building: '',
             floor: '',
             picture: '',
@@ -61,7 +70,26 @@ const EditFacilityModal = (props) => {
                 formData.append(key, value)
             }
         })
+
         formData.append('id', props.data?.facility_id)
+
+        /* 🔥 FIX START */
+
+        // existing images (strings)
+        const existing = images.filter(img => typeof img === "string")
+            existing.forEach((img, i) => {
+            // send only filename
+            const filename = img.split('/').pop()
+            formData.append(`existing_location[${i}]`, filename)
+        })
+
+        // new uploads (File)
+        const files = images.filter(img => img instanceof File)
+            files.forEach((file, i) => {
+            formData.append(`location[${i}]`, file)
+        })
+
+        /* 🔥 FIX END */
 
         new APICall({
             link: '/floor-directory/facility/update',
@@ -97,7 +125,7 @@ const EditFacilityModal = (props) => {
 
     return (
         <ModalUp
-            title={`Edit Facility ${props.data?.name}`}
+            title={`Edit Office ${props.data?.name}`}
             open={props.open}
             onClose={() => props.onClose(!props.open)}
             modaClassName="w-[40rem]"
@@ -105,6 +133,13 @@ const EditFacilityModal = (props) => {
             <div>
                 <form onSubmit={handleSubmit} key={formKey}>
                     <div className="grid gap-5">
+                        <TextField
+                            label="Office Name"
+                            name="name"
+                            onChange={handleChange}
+                            required={false}
+                            val={data.name}
+                        />
                         <div className="flex gap-3">
                             <DropDownField
                                 def="Select Building"
@@ -140,7 +175,7 @@ const EditFacilityModal = (props) => {
                         </div>
 
                         <TextField
-                            label="Facility Picture"
+                            label="Office Picture"
                             type="file"
                             name="picture"
                             onChange={handleChange}
@@ -156,6 +191,12 @@ const EditFacilityModal = (props) => {
                             onChange={handleChange}
                         />
 
+                        <PictureFileInputList
+                            value={images}
+                            onChange={setImages}
+                            name="location"
+                            label="Office Location Pictures"
+                        />
                         <LoaderBtn label='Save Changes' variant="green" load={submit} />
                     </div>
                 </form>

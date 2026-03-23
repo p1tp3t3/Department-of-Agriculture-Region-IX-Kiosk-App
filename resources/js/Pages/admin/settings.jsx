@@ -9,7 +9,6 @@ import { APICall } from "@/helpers/api-caller";
 import PositionList from "@/Components/list/admin/position-list";
 import { useToast } from "@/context-provider/output-toast-context";
 import { change } from "@/helpers/function";
-import InputList from "@/Components/input/input-list";
 import { ListProvider } from "@/context-provider/list-context";
 import SearchBar from "@/Components/input/search-bar";
 
@@ -20,7 +19,8 @@ const Settings = (props) => {
   const tabList = [
     ['Account Settings', 'account'], 
     ['Position Settings', 'position'], 
-    ['Info Settings', 'info']
+    ['Info Settings', 'info'],
+    ['Client Satisfaction Settings', 'client-satisfaction'],
   ]
 
   const [data, setData] = useState({
@@ -40,12 +40,14 @@ const Settings = (props) => {
   })
 
   const [infoData, setInfoData] = useState({
-    vision: props.settings.vision,
-    mission: props.settings.mission,
-    mandate: props.settings.mandate,
+    vision: props.settings?.vision,
+    mission: props.settings?.mission,
+    mandate: props.settings?.mandate,
   })
 
-  const [contactData, setContactData] = useState({})
+  const [surveyData, setSurveyData] = useState({
+    link: props.settings?.client_satisfaction_link,
+  })
 
   const [accountErr, setAccountErr] = useState({
     username: '',
@@ -132,6 +134,22 @@ const Settings = (props) => {
                   setInfoData={setInfoData}
                 />
             </motion.div>)}
+
+            {tab === "client-satisfaction" && (
+            <motion.div
+                key="client-satisfaction"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+                className="grid gap-5"
+            >
+                <ClientSatisfactionSettings
+                  surveyData={surveyData}
+                  setSurveyData={setSurveyData}
+                />
+            </motion.div>)}
+          
         </AnimatePresence>
 
       </div>
@@ -203,29 +221,6 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
       }
     }).send();
   };
-
-  const handleEmailSubmit = (e) => {
-    e.preventDefault()
-
-    const formData = new FormData()
-
-    formData.append('email', data.email)
-    if(submit.email) return
-    setSubmit((prev) => ({ ...prev, email: true }));
-
-    new APICall({
-      link: "/settings/account/email/update",
-      data: formData,
-      onSuccess: () => {
-        showToast('New Email Has Been Updated Successfully', 'success')
-        setSubmit((prev) => ({ ...prev, email: false }));
-      },
-      onError: () => {
-        showToast('There Was An Error While Updating New Email', 'error')
-        setSubmit((prev) => ({ ...prev, email: false }));
-      }
-    }).send();
-  }
 
   const handlePasswordSubmit = (e) => {
     e.preventDefault();
@@ -299,30 +294,7 @@ const AccountSettings = ({ data, setData, err, setErr, authUser }) => {
             </div>
           </form>
         </div>
-        {/*
-        <hr />
-        <div className="w-full">
-          <b>Change Email</b>
-          <form onSubmit={handleEmailSubmit} className="mt-4 grid gap-5">
-            <TextField
-              label="Email"
-              name="email"
-              type="email"
-              plc={authUser.email}
-              val={data.email}
-              onChange={handleChange}
-              err={err.email}
-            />
-            <div className="flex justify-end">
-              <LoaderBtn
-                label="Save Changes"
-                variant="green"
-                load={submit.email}
-              />
-            </div>
-          </form>
-        </div>
-         */}
+
         <div className="bg-gray-200 w-[1px]" />
 
         {/* Password */}
@@ -598,6 +570,61 @@ const InfoSettings = ({
             </div>
         </Section>
     )
+}
+
+const ClientSatisfactionSettings = ({ surveyData, setSurveyData }) => {
+  const [submit, setSubmit] = useState(false)
+
+  const { showToast } = useToast()
+
+  const handleSubmit = (e) => {
+      e.preventDefault()
+      
+      const formData = new FormData(e.target)
+
+      if(submit) return 
+
+      setSubmit(true)
+
+      new APICall({
+        link: `/settings/client-satisfaction/update`,
+        data: formData,
+        onSuccess: success,
+        onError: error,
+      }).send()
+    }
+
+    const success = () => {
+      showToast(`New Link Has Been Updated Successfully`, 'success')
+      setSubmit(false)
+    }
+    const error = () => {
+      showToast(`There Was An Error While Updating New Link`, 'error')
+      setSubmit(false)
+    }
+  return (
+    <Section title="Client Satisfaction Form Settings">
+      <div className="flex flex-col gap-3 w-full">
+          <b>Change Client Satisfaction Form Link</b>
+          <div>
+            <form onSubmit={handleSubmit} className="w-full grid gap-5 items-end">
+                <div className="w-full">
+                  <TextField 
+                    label="Google Form Link" 
+                    plc="https://www.docs.google.com" 
+                    name='link'
+                    val={surveyData.link}
+                    onChange={(e) => change(e, setSurveyData)}
+                  />
+                </div>
+                <div className="flex-shrink-0 justify-self-end">
+                  <LoaderBtn label="Save Changes" variant="green" load={submit} />
+                </div>
+              </form>
+          </div>
+      </div>
+    </Section>
+  )
 }
 
 const Section = ({ title, description, children }) => {

@@ -14,12 +14,15 @@ return new class extends Migration
         Schema::create('services', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->json('transaction_type');
+            $table->json('client_type');
             $table->foreignId('facility_id')
                   ->constrained('facility')
                   ->cascadeOnDelete()
                   ->cascadeOnUpdate();
             $table->text('description');
             $table->text('pdf_file');
+            $table->json('requirements');
             $table->timestamps();
         });
     }

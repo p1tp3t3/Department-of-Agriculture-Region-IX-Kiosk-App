@@ -1,5 +1,5 @@
 import { motion } from "framer-motion"
-import { Wheat, Building2 } from 'lucide-react';
+import { Wheat, Building2, ChevronRightIcon } from 'lucide-react';
 import logo from '@/images/logo.png'
 import React from 'react';
 import GuestLayout from "@/Layouts/guest-layout";  
@@ -64,7 +64,7 @@ const Home = () => {
                                 transition={{ delay: 0.4 }}
                                 className="text-3xl md:text-5xl font-light text-white mb-4 tracking-tight"
                             >
-                                Department of
+                                Department of Agriculture
                             </motion.h1>
                             
                             <motion.h1
@@ -73,14 +73,21 @@ const Home = () => {
                                 transition={{ delay: 0.5 }}
                                 className="text-3xl md:text-5xl font-semibold text-white mb-8"
                             >
-                                Agriculture
                                 <motion.h1
                                     initial={{ opacity: 0, y: 20 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: 0.5 }}
-                                    className="text-2xl md:text-2xl font-semibold text-white mt-8"
+                                    className="text-2xl md:text-2xl font-semibold text-white mt-5"
                                 >
                                     Zamboanga City - Region IX
+                                </motion.h1>
+                                <motion.h1
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: 0.5 }}
+                                    className="text-[0.8em] underline md:text-[0.5em] font-semibold text-white mt-2"
+                                >
+                                    Kiosk App
                                 </motion.h1>
                             </motion.h1>
 
@@ -92,16 +99,16 @@ const Home = () => {
                                     transition={{ delay: 0.7 }}
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}
-                                    className="px-12 py-5 bg-[#D4A84B] text-[#1B4332] font-semibold text-lg rounded-full 
-                                            hover:bg-[#E5BA5C] transition-all duration-300 w-[30rem] shadow-2xl shadow-[#D4A84B]/30"
+                                    className="px-12 py-6 bg-[#D4A84B] text-[#1B4332] font-semibold text-lg rounded-full 
+                                            hover:bg-[#E5BA5C] transition-all duration-300 w-[25rem] shadow-2xl shadow-[#D4A84B]/30"
                                     onClick={() => router.visit('/overview/dashboard')}
                                 >
-                                    <div>
-                                        <div>
-                                            <Building2 className="w-[3rem] h-[3rem] mx-auto mb-1" />
+                                    <div className="flex gap-2 items-center justify-center">
+                                        <div className="text-[1.2em] font-bold">
+                                            Click Here To Get Started
                                         </div>
                                         <div>
-                                            Click to View Organization Overview
+                                            <ChevronRightIcon className="w-[2rem] h-[2rem] mx-auto mb-1" />
                                         </div>
                                     </div>
                                 </motion.button>

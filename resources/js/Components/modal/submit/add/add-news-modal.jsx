@@ -6,30 +6,39 @@ import { useState } from "react"
 import { APICall } from "@/helpers/api-caller"
 import { useToast } from "@/context-provider/output-toast-context"
 
-
 const AddNewsModal = (props) => {
     const [submit, setSubmit] = useState(false)
+    const [formKey, setFormKey] = useState(0)
     const { showToast } = useToast()
-    const [data, setData] = useState({
+
+    const initialData = {
         title: '',
         picture: null,
         description: '',
         url: ''
-    })
+    }
+
+    const [data, setData] = useState(initialData)
+
+    const resetForm = () => {
+        setData(initialData)
+        setFormKey((prev) => prev + 1)
+    }
 
     const handleSubmit = (e) => {
         e.preventDefault()
+        if (submit) return
+
         const formData = new FormData()
 
         Object.entries(data).forEach(([key, value]) => {
             if (value !== null && value !== "") {
-                formData.append(key, value);
+                formData.append(key, value)
             }
-        });
+        })
 
-        if(submit) return
-        
         setSubmit(true)
+
         new APICall({
             link: '/news/add',
             data: formData,
@@ -41,35 +50,38 @@ const AddNewsModal = (props) => {
     }
 
     const success = () => {
-        showToast('New Service Has Been Created Successfully', 'success')
+        showToast('News Update Has Been Created Successfully', 'success')
         setSubmit(false)
+        resetForm()
+        props.onClose(!props.open)
     }
-    const error = (e) => {
-        showToast('There Was An Error While Creating New Service', 'error')
+
+    const error = () => {
+        showToast('There Was An Error While Creating News Update', 'error')
         setSubmit(false)
     }
 
     const handleChange = (e) => {
-        const { name, type, value, files } = e.target;
+        const { name, type, value, files } = e.target
 
         setData((prev) => ({
             ...prev,
             [name]:
-            type === "file"
-            ? files?.[0] || null
-            : value,
-        }));
-    };
+                type === "file"
+                    ? files?.[0] || null
+                    : value,
+        }))
+    }
 
     return (
         <ModalUp
             open={props.open}
-            onClose={props.onClose}
+            onClose={() => props.onClose(!props.open)}
             title='Add News Update'
             modaClassName="w-[40rem]"
         >
             <div>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} key={formKey}>
                     <div className="grid gap-3">
                         <TextField
                             label="Title"
@@ -98,7 +110,7 @@ const AddNewsModal = (props) => {
                             onChange={handleChange}
                             val={data.url}
                         />
-                        <LoaderBtn label="Create" variant="green" load={submit} /> 
+                        <LoaderBtn label="Create" variant="green" load={submit} />
                     </div>
                 </form>
             </div>

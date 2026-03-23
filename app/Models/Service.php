@@ -10,7 +10,7 @@ class Service extends Model
     /** @use HasFactory<\Database\Factories\ServiceFactory> */
     use HasFactory;
 
-    public $fillable = ['name', 'facility_id', 'description', 'pdf_file'],
+    public $fillable = ['name', 'category', 'facility_id', 'description', 'pdf_file'],
            $table = 'services';
 
     public function facility() {

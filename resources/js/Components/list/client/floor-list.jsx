@@ -3,31 +3,7 @@ import { Layers, Folder, ChevronLeft, ChevronRight } from "lucide-react"
 import ListContext from "@/context-provider/list-context"
 
 const FloorList = ({
-    list = [
-        {
-            id: "b1",
-            name: "Phase 1 Building",
-            floors: [
-                { id: "f1", name: "Ground Floor", departments: 5 },
-                { id: "f2", name: "Second Floor", departments: 7 },
-                { id: "f3", name: "Third Floor", departments: 7 },
-                { id: "f4", name: "Fourth Floor", departments: 7 },
-            ],
-        },
-        {
-            id: "b2",
-            name: "Phase 2 Building",
-            floors: [
-                { id: "f1", name: "Ground Floor", departments: 5 },
-                { id: "f2", name: "Second Floor", departments: 7 },
-                { id: "f3", name: "Third Floor", departments: 7 },
-                { id: "f4", name: "Fourth Floor", departments: 7 },
-                { id: "f5", name: "Fifth Floor", departments: 7 },
-                { id: "f6", name: "Sixth Floor", departments: 7 },
-                { id: "f7", name: "Seventh Floor", departments: 7 },
-            ],
-        },
-    ],
+    list = [],
 }) => {
 
     const [index, setIndex] = useState(0)

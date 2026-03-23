@@ -5,6 +5,7 @@ import LoaderBtn from "@/Components/button/loader-btn";
 import axios from "axios";
 import { useToast } from "@/context-provider/output-toast-context";
 import GuestLayout from "@/Layouts/guest-layout";
+import { APICall } from "@/helpers/api-caller";
 
 const Login = () => {
     return (
@@ -37,18 +38,25 @@ const Form = () => {
             username: f.get('username'),
             password: f.get('password')
         }
+        if(load) return 
+        
         setLoad(true)
         setError(null)
-        axios.post('/log-in', data)
-        .then((s) => {
-            setLoad(false)
-            showToast('Log-in Successfully', 'success')
-            window.location.reload()
-        })
-        .catch((err) => {
-            setError(err.response.data)
-            setLoad(false)
-        })
+        new APICall({
+            link: '/log-in',
+            data: data,
+            onSuccess: () => {
+                setLoad(false)
+                showToast('Log-in Successfully', 'success')
+                window.location.reload()
+            },
+            onError: (err) => {
+                const er = err.response.data != null ? err.response?.data : 'There Was An Error While Logging In. Please Refresh The Page'
+                
+                setError(er)
+                setLoad(false)
+            }
+        }).send()
     }
 
     return (

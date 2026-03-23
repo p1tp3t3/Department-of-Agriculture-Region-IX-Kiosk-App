@@ -36,6 +36,19 @@ class SettingsController extends Controller
             'list' => self::get_position()
         ]);
     }
+    public function update_position(Request $request) {
+        $name = $request->name;
+
+        Position::where('id', $request->id)->update([
+            'name' => $name
+        ]);
+
+        return response()->json([
+            'message' => 'Selected Position Has Been Created Successfully',
+            'list' => self::get_position()
+        ]);
+    }
+    
     public function update_admin_account(Request $request, $type) { 
         $response = ['message' => '', 'status' => 200];
         $user = auth()->user();
@@ -90,6 +103,18 @@ class SettingsController extends Controller
             'message' => 'New ' . ucwords($request->type) . ' Has Been Updated Successfully'
         ]);
     }
+
+    public function update_client_satisfaction_link(Request $request) {
+        OrganizationInfo::updateOrInsert(
+        ['id' => 1],
+        [
+            'client_satisfaction_link' => $request->link
+        ]);
+        return response()->json([
+            'message' => 'New Client Satisfaction Link Has Been Updated Successfully'
+        ]);
+    }
+
     
     public function destroy_position(Request $request) {
         self::delete_employee_profile($request->id, 'position');

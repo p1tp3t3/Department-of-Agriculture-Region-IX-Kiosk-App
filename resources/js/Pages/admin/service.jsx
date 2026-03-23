@@ -23,13 +23,13 @@ const AdminService = (props) => {
         <AuthLayout>
             <AddServiceModal
                 open={addServiceModal}
-                onClose={() => openAddServiceModal(!addServiceModal)}
+                onClose={openAddServiceModal}
                 departments={props.facility_list}
                 setter={setServiceList}
             />
             <EditServiceModal
                 open={editServiceModal}
-                onClose={() => openEditServiceModal(!editServiceModal)}
+                onClose={openEditServiceModal}
                 departments={props.facility_list}
                 setter={setServiceList}
                 setData={setData}

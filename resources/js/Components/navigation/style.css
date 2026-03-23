@@ -1,0 +1,16 @@
+/* Scrollbar width */
+nav::-webkit-scrollbar {
+    width: 5px;
+    height: 8px;
+}
+
+/* Track (background) */
+nav::-webkit-scrollbar-track {
+    background: #003313; /* gray-100 */
+}
+
+/* Scrollbar thumb */
+nav::-webkit-scrollbar-thumb {
+    background: #16a34a; /* green-600 */
+    border-radius: 9999px;
+}

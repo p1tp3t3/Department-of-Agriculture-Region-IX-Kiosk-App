@@ -5,6 +5,7 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/context-provider/output-toast-context";
 import { useConfirm } from "@/context-provider/confirmation-context";
 import { APICall } from "@/helpers/api-caller";
+import { useImageViewer } from "@/context-provider/image-view-provider";
 
 const listVariants = {
   hidden: { opacity: 0 },
@@ -117,8 +118,10 @@ const DepartmentList = ({ list = [] }) => {
 const Card = ({ data }) => {
   const { showConfirm } = useConfirm(),
         { setter, editInfo }  = useContext(ListContext),
-        { showToast } = useToast()
+        { showToast } = useToast(),
+        { viewImage } = useImageViewer()
 
+  const location = data?.location != null ? JSON.parse(data?.location).map(el => `/images/facility-location/${el}`) : []
   const handleDelete = () => {
     showConfirm({
       title: "Delete " + data.name,
@@ -176,7 +179,6 @@ const Card = ({ data }) => {
         <div
           className="
             absolute top-2 right-2 flex gap-2
-            opacity-0 group-hover:opacity-100
             transition-opacity
           "
           onClick={(e) => e.stopPropagation()}
@@ -214,6 +216,12 @@ const Card = ({ data }) => {
         <p className="text-sm text-gray-500">
           {data.building} • {data.floor}
         </p>
+
+        <div>
+          <span>
+            <p className="text-sm text-gray-500 underline cursor-pointer" onClick={() => viewImage('carousel', location, 0)}>View Office Location</p>
+          </span>
+        </div>
 
         {/* Description */}
         {data.description && (

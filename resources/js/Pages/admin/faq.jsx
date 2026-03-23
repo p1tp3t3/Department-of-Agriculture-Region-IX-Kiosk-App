@@ -25,13 +25,13 @@ const AdminFAQ = (props) => {
         <AuthLayout>
             <EditFAQModal
                 open={editFAQModal}
-                onClose={() => openEditFAQModal(!editFAQModal)}
+                onClose={openEditFAQModal}
                 data={data}
                 setter={setFaqList}
             />
             <AddFAQModal
                 open={addFAQModal}
-                onClose={() => openAddFAQModal(!addFAQModal)}
+                onClose={openAddFAQModal}
                 setter={setFaqList}
             />
             <div className="grid gap-6">

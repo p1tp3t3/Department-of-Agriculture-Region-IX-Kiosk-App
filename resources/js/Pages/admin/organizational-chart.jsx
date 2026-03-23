@@ -15,7 +15,8 @@ const OrganizationalChart = (props) => {
         <AuthLayout>
             <AddOrganizationalChartModal
                 open={addChartModal}
-                onClose={() => openAddChartModal(!addChartModal)}
+                onClose={openAddChartModal}
+                setter={setOrgChartList}
             />
             <div className="grid gap-6">
                 <div>

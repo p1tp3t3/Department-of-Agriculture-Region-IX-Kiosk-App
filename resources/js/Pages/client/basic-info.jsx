@@ -13,14 +13,14 @@ const BasicInfo = (props) => {
                                 <h1 className="font-bold text-[1.5em]">About The Department of Agriculture Region IX</h1>
                             </div>
                             <div className="text-[1em] text-justify whitespace-pre-line">
-                                {orgInfo.about}
+                                {orgInfo?.about}
                             </div>
                         </div>
                     </div>
                     <div className="w-full space-y-3">
-                        <InfoSection title='Vision' description={orgInfo.vision} />
-                        <InfoSection title='Mission' description={orgInfo.mission} />
-                        <InfoSection title='Mandate' description={orgInfo.mandate} />
+                        <InfoSection title='Vision' description={orgInfo?.vision} />
+                        <InfoSection title='Mission' description={orgInfo?.mission} />
+                        <InfoSection title='Mandate' description={orgInfo?.mandate} />
                     </div>
                 </section>
             </div>

@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import DropDownField from "./dropdown";
 
 const InputList = ({
   label = '',
@@ -9,12 +10,27 @@ const InputList = ({
   onValuesChange,
   enableResetter = false,
   addBtnLabel = "Add Item",
-  mode = "single", // "single" | "double"
-  required = true
+  mode = "single", // "single" | "double | triple | four | five"
+  fieldType = [],
+  required = true,
+  dropdownOptions = [],
+  max = 'infinite'
 }) => {
-  const isDouble = mode === "double";
 
-  const emptyValue = isDouble ? { first: "", second: "" } : "";
+  const normalizeAtt = (v) => {
+    switch(mode) {
+      case 'double':
+        return { first: v?.first, second: v?.second }
+      case 'triple':
+        return { first: v?.first, second: v?.second, third: v?.third }
+      case 'four':
+        return { first: v?.first, second: v?.second, third: v?.third, fourth: v?.fourth }
+      case 'five':
+        return { first: v?.first, second: v?.second, third: v?.third, fourth: v?.fourth, fifth: v?.fifth }
+    }
+  }
+
+  const emptyValue = normalizeAtt();
 
   const [inputs, setInputs] = useState([emptyValue]);
 
@@ -22,11 +38,11 @@ const InputList = ({
   useEffect(() => {
   if (!Array.isArray(values)) return;
 
+  
+
   const normalized = values.length
     ? values.map(v =>
-        isDouble
-          ? { first: v?.first ?? "", second: v?.second ?? "" }
-          : v ?? ""
+        normalizeAtt(v)
       )
     : [emptyValue];
 
@@ -48,7 +64,7 @@ const InputList = ({
     setInputs(prev => {
       const updated = [...prev];
 
-      if (isDouble) {
+      if (mode !== 'single') {
         updated[index] = { ...updated[index], [key]: value };
       } else {
         updated[index] = value;
@@ -60,6 +76,9 @@ const InputList = ({
   };
 
   const addInput = () => {
+    if((max == null)) return
+    if((inputs.length >= max && max != 'infinite')) return
+
     setInputs(prev => [...prev, emptyValue]);
   };
 
@@ -85,8 +104,8 @@ const InputList = ({
       case 'double':
         return (
           <div className="grid w-full gap-1">
-            <input
-              type="text"
+            <Field
+              type={fieldType[0]}
               required={required}
               value={val.first}
               name={`${name}[${index}][first]`}
@@ -94,12 +113,10 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "first", e.target.value)
               }
-              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
-                focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              list={dropdownOptions}
             />
-
-            <input
-              type="text"
+            <Field
+              type={fieldType[1]}
               required={required}
               value={val.second}
               name={`${name}[${index}][second]`}
@@ -107,16 +124,15 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "second", e.target.value)
               }
-              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
-                focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              list={dropdownOptions}
             />
           </div>
         )
       case 'triple':
         return (
           <div className="grid w-full gap-1">
-            <input
-              type="text"
+            <Field
+              type={fieldType[0]}
               required={required}
               value={val.first}
               name={`${name}[${index}][first]`}
@@ -124,11 +140,10 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "first", e.target.value)
               }
-              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
-                focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              list={dropdownOptions}
             />
-            <input
-              type="text"
+            <Field
+              type={fieldType[1]}
               required={required}
               value={val.second}
               name={`${name}[${index}][second]`}
@@ -136,11 +151,10 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "second", e.target.value)
               }
-              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
-                focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              list={dropdownOptions}
             />
-            <input
-              type="text"
+            <Field
+              type={fieldType[2]}
               required={required}
               value={val.third}
               name={`${name}[${index}][third]`}
@@ -148,25 +162,132 @@ const InputList = ({
               onChange={(e) =>
                 handleChange(index, "third", e.target.value)
               }
-              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
-                focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              list={dropdownOptions}
+            />
+          </div>
+        )
+      case 'four':
+        return (
+          <div className="grid w-full gap-1">
+            <Field
+              type={fieldType[0]}
+              required={required}
+              value={val.first}
+              name={`${name}[${index}][first]`}
+              placeholder={`${placeholder[0]}`}
+              onChange={(e) =>
+                handleChange(index, "first", e.target.value)
+              }
+              list={dropdownOptions}
+            />
+            <Field
+              type={fieldType[1]}
+              required={required}
+              value={val.second}
+              name={`${name}[${index}][second]`}
+              placeholder={`${placeholder[1]}`}
+              onChange={(e) =>
+                handleChange(index, "second", e.target.value)
+              }
+              list={dropdownOptions}
+            />
+            <Field
+              type={fieldType[2]}
+              required={required}
+              value={val.third}
+              name={`${name}[${index}][third]`}
+              placeholder={`${placeholder[2]}`}
+              onChange={(e) =>
+                handleChange(index, "third", e.target.value)
+              }
+              list={dropdownOptions}
+            />
+            <Field
+              type={fieldType[3]}
+              required={required}
+              value={val.fourth}
+              name={`${name}[${index}][fourth]`}
+              placeholder={`${placeholder[3]}`}
+              onChange={(e) =>
+                handleChange(index, "fourth", e.target.value)
+              }
+              list={dropdownOptions}
+            />
+          </div>
+        )
+      case 'five':
+        return (
+          <div className="grid w-full gap-1">
+            <Field
+              type={fieldType[0]}
+              required={required}
+              value={val.first}
+              name={`${name}[${index}][first]`}
+              placeholder={`${placeholder[0]}`}
+              onChange={(e) =>
+                handleChange(index, "first", e.target.value)
+              }
+              list={dropdownOptions}
+            />
+            <Field
+              type={fieldType[1]}
+              required={required}
+              value={val.second}
+              name={`${name}[${index}][second]`}
+              placeholder={`${placeholder[1]}`}
+              onChange={(e) =>
+                handleChange(index, "second", e.target.value)
+              }
+              list={dropdownOptions}
+            />
+            <Field
+              type={fieldType[2]}
+              required={required}
+              value={val.third}
+              name={`${name}[${index}][third]`}
+              placeholder={`${placeholder[2]}`}
+              onChange={(e) =>
+                handleChange(index, "third", e.target.value)
+              }
+              list={dropdownOptions}
+            />
+            <Field
+              type={fieldType[3]}
+              required={required}
+              value={val.fourth}
+              name={`${name}[${index}][fourth]`}
+              placeholder={`${placeholder[3]}`}
+              onChange={(e) =>
+                handleChange(index, "fourth", e.target.value)
+              }
+              list={dropdownOptions}
+            />
+            <Field
+              type={fieldType[4]}
+              required={required}
+              value={val.fifth}
+              name={`${name}[${index}][fifth]`}
+              placeholder={`${placeholder[4]}`}
+              onChange={(e) =>
+                handleChange(index, "fifth", e.target.value)
+              }
+              list={dropdownOptions}
             />
           </div>
         )
       default:
         return (
-          <input
-              type="text"
-              required={required}
-              value={val}
-              name={`${name}[${index}]`}
-              placeholder={`${placeholder[0]} ${index + 1}`}
-              onChange={(e) =>
-                handleChange(index, null, e.target.value)
-              }
-              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
-                focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            />
+          <Field
+            type={fieldType}
+            required={required}
+            value={val}
+            name={`${name}[${index}]`}
+            placeholder={`${placeholder[0]} ${index + 1}`}
+            onChange={(e) =>
+              handleChange(index, null, e.target.value)
+            }
+            list={dropdownOptions}
+          />
         )
     }
   }
@@ -236,4 +357,40 @@ const InputList = ({
   );
 };
 
+
+const Field = ({ type, name, required, value, placeholder, onChange, list = [] }) => {
+  switch(type) {
+    case 'textarea':
+      return <textarea 
+                required={required}
+                value={value}
+                name={name}
+                placeholder={placeholder}
+                onChange={onChange}
+                className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
+                           focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                  {value}
+              </textarea>
+    case 'dropdown':
+      return <DropDownField
+                def={placeholder}
+                list={list}
+                val={value}
+                name={name}
+                onChange={onChange}
+                required={required}
+             />
+    default:
+      return <input
+              type="text"
+              required={required}
+              value={value}
+              name={name}
+              placeholder={placeholder}
+              onChange={onChange}
+              className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-md
+                focus:ring-2 focus:ring-green-500 focus:border-green-500"
+            />
+  }
+}
 export default InputList;

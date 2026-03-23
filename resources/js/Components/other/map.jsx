@@ -16,10 +16,11 @@ function RecenterMap({ position }) {
   return null;
 }
 
-function GoToPinnedLocationButton({ position, label, setPosition }) {
+function GoToPinnedLocationButton({ position, label, setPosition, address, select, setSelect }) {
   const map = useMap();
 
   const handleGoToLocation = () => {
+    setSelect(address)
     if (position) {
       setPosition(position);   // this moves the marker too
       map.setView(position, 17);
@@ -31,7 +32,6 @@ function GoToPinnedLocationButton({ position, label, setPosition }) {
       type="button"
       onClick={handleGoToLocation}
       style={{
-        background: "white",
         border: "1px solid #d1d5db",
         borderRadius: "8px",
         padding: "8px 12px",
@@ -40,8 +40,9 @@ function GoToPinnedLocationButton({ position, label, setPosition }) {
         boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
         display: 'flex',
         gap: '5px',
-        alignItems: 'center'
+        alignItems: 'center',
       }}
+      className={`transition-all ${select ? 'bg-green-600 text-white' : 'bg-white'}`}
     >
       <LocateFixed /> {label}
     </button>
@@ -57,6 +58,7 @@ export default function Map({
     pagadian: [7.8497, 123.4609]
   };
   const [position, setPosition] = useState(location.zambo);
+  const [select, setSelect] = useState('zambo')
 
 
   return (
@@ -76,11 +78,17 @@ export default function Map({
               position={location.zambo}
               label="Zamboanga City"
               setPosition={setPosition}
+              address='zambo'
+              setSelect={setSelect}
+              select={select == 'zambo'}
             />
             <GoToPinnedLocationButton
               position={location.pagadian}
               label="Pagadian City"
               setPosition={setPosition}
+              address='pagadian'
+              select={select == 'pagadian'}
+              setSelect={setSelect}
             />
           </div>
 

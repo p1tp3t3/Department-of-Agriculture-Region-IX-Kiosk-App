@@ -5,7 +5,9 @@ use App\Http\Controllers\Auth\ContactController;
 use App\Http\Controllers\Auth\EmployeeController;
 use App\Http\Controllers\Auth\EventController;
 use App\Http\Controllers\Auth\FaqController;
+use App\Http\Controllers\Auth\FeedbackController;
 use App\Http\Controllers\Auth\FloorDirectoryController;
+use App\Http\Controllers\Auth\MessageController;
 use App\Http\Controllers\Auth\NewsAnnouncementsController;
 use App\Http\Controllers\Auth\OrganizationalChartController;
 use App\Http\Controllers\Auth\ServiceController;
@@ -63,15 +65,21 @@ Route::middleware('auth')->group(function() {
         [ 'route' => '/faqs/delete', 'func' => [FaqController::class, 'destroy'] ],
         [ 'route' => '/faqs/delete/bulk', 'func' => [FaqController::class, 'destroy_all'] ],
 
+        [ 'route' => '/messages/reply', 'func' => [MessageController::class, 'reply'] ],
+        [ 'route' => '/messages/delete', 'func' => [MessageController::class, 'destroy'] ],
+        [ 'route' => '/messages/delete/bulk', 'func' => [MessageController::class, 'destroy_all'] ],
+
         [ 'route' => '/contact/add', 'func' => [ContactController::class, 'store'] ],
         [ 'route' => '/contact/update', 'func' => [ContactController::class, 'update'] ],
         [ 'route' => '/contact/delete', 'func' => [ContactController::class, 'destroy'] ],
 
         [ 'route' => '/settings/account/{type}/update', 'func' => [SettingsController::class, 'update_admin_account'] ],
         [ 'route' => '/settings/position/add', 'func' => [SettingsController::class, 'store_position'] ],
+        [ 'route' => '/settings/position/update', 'func' => [SettingsController::class, 'update_position'] ],
         [ 'route' => '/settings/position/delete', 'func' => [SettingsController::class, 'destroy_position'] ],
         [ 'route' => '/settings/about/update', 'func' => [SettingsController::class, 'update_about'] ],
         [ 'route' => '/settings/basic-info/update', 'func' => [SettingsController::class, 'update_basic_info'] ],
+        [ 'route' => '/settings/client-satisfaction/update', 'func' => [SettingsController::class, 'update_client_satisfaction_link'] ],
         [ 'route' => '/settings/contact/update', 'func' => [SettingsController::class, 'update_contact'] ],
         [ 'route' => '/settings/organizational-chart/{type}/update', 'func' => [SettingsController::class, 'update_organizational_chart'] ],
 
@@ -80,3 +88,5 @@ Route::middleware('auth')->group(function() {
     foreach($postRoutes as $pr) Route::post($pr['route'], $pr['func']);
     
 });
+
+Route::middleware('auth')->get('/messages/list/{type}', [MessageController::class, 'get_messages']);

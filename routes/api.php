@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\EventController;
 use App\Http\Controllers\Auth\FloorDirectoryController;
+use App\Http\Controllers\Auth\MessageController;
 use App\Http\Controllers\Auth\ServiceController;
 use App\Http\Controllers\Auth\SettingsController;
 use Illuminate\Http\Request;
@@ -20,4 +21,3 @@ $routes = [
 ];
 
 foreach($routes as $r) Route::get($r['route'], $r['func']);
-

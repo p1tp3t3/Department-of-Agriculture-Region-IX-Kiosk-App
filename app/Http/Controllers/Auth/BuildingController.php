@@ -116,13 +116,20 @@ class BuildingController extends Controller
                              ->whereHas($relation, function($q) use($id) {
                                 $q->where('id', $id);
                              })->get()->map(function($d) {
-                                return [ 'picture' => $d->picture, 'id' => $d->id ];
+                                return [ 'picture' => $d->picture, 'id' => $d->id, 'location' => $d->location ];
                             });
 
         foreach($facility as $p) {
+            $location = $p['location'];
+            $location = !is_null($location) ? json_decode($location, true) : null;
+
             self::delete_services_file($p['id']);
             self::delete_employee_profile($p['id'], 'facility');
             File::delete(public_path("images/facility/{$p['picture']}"));
+            if(!is_null($location)) {
+                foreach($location as $l)
+                    File::delete(public_path("images/facility-location/$l"));
+            }
         }
 
     }

@@ -32,7 +32,7 @@ const Contact = (props) => {
         <OverviewLayout>
             <div className="grid gap-5">
                 <div>
-                    <h1 className="text-[2em] font-semibold text-gray-800">
+                    <h1 className="text-[1.5em] font-semibold text-gray-800">
                         Contact Information
                     </h1>
                 </div>
@@ -46,9 +46,7 @@ const Contact = (props) => {
                         variants={item}
                         className="grid gap-6 w-full"
                     >
-                        {/* Contact Cards */}
                         <div className="grid lg:grid-cols-2 gap-6">
-                        {/* Regional Office */}
                             {contactData.map((e, i) =>
                             <ContactCard
                                 key={i}
@@ -59,35 +57,21 @@ const Contact = (props) => {
                                 email={e.email}
                             />)}
                         </div>
-                        {/* Extra Contact Options */}
                         <div className="grid gap-6">
-                            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 grid gap-3">
+                            <div className="bg-white rounded-md shadow-sm border border-gray-200 p-6 grid gap-3">
                                 <div className="flex items-center gap-3">
-                                    <MessageSquare className="w-5 h-5 text-green-600" />
+                                    <Facebook className="w-5 h-5 text-blue-600" />
                                     <h3 className="text-lg font-semibold text-gray-800">
-                                        Contact Form
+                                        Facebook Page
                                     </h3>
                                 </div>
-                                <p className="text-sm text-gray-600">
-                                You can also use the contact form below to send your inquiries,
-                                requests, or concerns directly to our office.
-                                </p>
-                            </div>
-
-                            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 grid gap-3">
-                            <div className="flex items-center gap-3">
-                                <Facebook className="w-5 h-5 text-blue-600" />
-                                <h3 className="text-lg font-semibold text-gray-800">
-                                    Facebook Page
-                                </h3>
-                                </div>
                                 <a
-                                href="https://www.facebook.com/DAZamPen"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-600 hover:underline text-sm break-all"
+                                    href="https://www.facebook.com/DAZamPen"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-blue-600 hover:underline text-sm break-all"
                                 >
-                                https://www.facebook.com/DAZamPen
+                                    https://www.facebook.com/DAZamPen
                                 </a>
                             </div>
                         </div>
@@ -96,31 +80,6 @@ const Contact = (props) => {
                 </motion.section>
             </div>
         </OverviewLayout>
-    );
-};
-
-/* ================= INFO CARD ================= */
-
-const InfoCard = ({ icon, title, content }) => {
-    return (
-        <div className="flex gap-4 p-6 rounded-xl border bg-white shadow-sm flex-shrink-0 w-full">
-            <div className="text-green-700">
-                {icon && (
-                    <span className="w-8 h-8 flex items-center justify-center overflow-hidden">
-                        <img src={icon} alt="" />
-                    </span>
-                )}
-            </div>
-
-            <div>
-                <h3 className="font-semibold text-gray-800 text-lg">
-                    {title}
-                </h3>
-                <p className="text-gray-600 text-base mt-1">
-                    {content}
-                </p>
-            </div>
-        </div>
     );
 };
 
@@ -149,7 +108,7 @@ const ContactCard = ({
     email
 }) => {
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 grid gap-5">
+        <div className="bg-white rounded-md shadow-sm border border-gray-200 p-6 grid gap-5">
             <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-green-100 text-green-700 flex items-center justify-center">
                     <Building2 className="w-6 h-6" />

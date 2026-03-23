@@ -88,7 +88,7 @@ class ClientController extends Controller
                 'picture' => $d->picture,
                 'created_at' => Carbon::parse($d->created_at)->format('M d, Y (h:i A)'),
                 'floor_count' => Floor::where('building_id', $d->id)->count(),
-                'floor' => $d->floor->sortByDesc('id')->values()->map(function($f) {
+                'floor' => $d->floor->sortByDesc('name')->values()->map(function($f) {
                     return [
                         'id' => Crypt::encrypt($f->id),
                         'name' => $f->name,
@@ -154,7 +154,13 @@ class ClientController extends Controller
                         'department_id' => $e->facility->id,
                     ];     
                 }),
-                'services' => $d->service
+                'services' => $d->service->map(fn($f) => [
+                    'id' => $f->id,
+                    'name' => $f->name,
+                    'description' => $f->description,
+                    'created_at' => Carbon::parse($f->created_at)->format('M d, Y (h:i A)'),
+                ]),
+                'location' => $d->location
             ];
         });
 
@@ -234,7 +240,9 @@ class ClientController extends Controller
         ]);
     }
     public function event_index() {
-        $events = Event::latest('date_time_start')->get()->map(function ($d, $i) {
+        $events = Event::where('date_time_start', '>=', now())
+                       ->orderBy('date_time_start', 'asc')
+                       ->get()->map(function ($d, $i) {
             return [
                 'title'       => $d->title,
                 'date_start'  => Carbon::parse($d->date_time_start)->format('M d, Y'),
@@ -256,6 +264,15 @@ class ClientController extends Controller
             'faq_list' => FAQ::get_faq()
         ]);
     }
+    
+    public function survey_index() {
+        $link = OrganizationInfo::find(1)->first()->client_satisfaction_link;
+
+        return Inertia::render('client/survey', [
+            'link' => $link
+        ]);
+    }
+
     public function contact_index() {
         $contacts = Contact::get();
 

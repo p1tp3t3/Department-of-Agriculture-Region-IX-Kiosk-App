@@ -5,6 +5,7 @@ import TextArea from "@/Components/input/textarea"
 import { useState } from "react"
 import { APICall } from "@/helpers/api-caller"
 import { useToast } from "@/context-provider/output-toast-context"
+import PictureFileInputList from "@/Components/input/picture-file-input-list"
 
 const AddFacilityModal = (props) => {
     const { showToast } = useToast()
@@ -16,10 +17,12 @@ const AddFacilityModal = (props) => {
         building_id: props.building_id,
         floor_id: props.floor_id,
         picture: '',
-        description: ''
+        description: '',
+        location: []
     }
 
     const [data, setData] = useState(initialData)
+    const [images, setImages] = useState([])
 
     const resetForm = () => {
         setData({
@@ -27,9 +30,11 @@ const AddFacilityModal = (props) => {
             building_id: props.building_id,
             floor_id: props.floor_id,
             picture: '',
-            description: ''
+            description: '',
+            location: []
         })
         setFormKey((prev) => prev + 1)
+        setImages([])
     }
 
     const handleSubmit = (e) => {
@@ -43,6 +48,8 @@ const AddFacilityModal = (props) => {
                 formData.append(key, value)
             }
         })
+        images.forEach((e, i) => formData.append(`location[${i}]`, e))
+        console.log(formData.get('location'))
 
         setSubmit(true)
 
@@ -52,13 +59,13 @@ const AddFacilityModal = (props) => {
             method: 'POST',
             setter: (e) => props.setter(e.list),
             onSuccess: () => {
-                showToast('New Facility Has Been Created Successfully', 'success')
+                showToast('New Office Has Been Created Successfully', 'success')
                 setSubmit(false)
                 resetForm()
                 props.onClose(!props.open)
             },
             onError: () => {
-                showToast('There Was An Error While Creating New Facility', 'error')
+                showToast('There Was An Error While Creating New Office', 'error')
                 setSubmit(false)
             },
         }).fetch()
@@ -80,7 +87,7 @@ const AddFacilityModal = (props) => {
 
     return (
         <ModalUp
-            title='Add New Facility'
+            title='Add New Office'
             open={props.open}
             onClose={() => props.onClose(!props.open)}
             modaClassName="w-[40rem]"
@@ -89,14 +96,14 @@ const AddFacilityModal = (props) => {
                 <form onSubmit={handleSubmit} key={formKey}>
                     <div className="grid gap-5">
                         <TextField
-                            label="Facility Name"
+                            label="Office Name"
                             plc="I.T Department"
                             name="name"
                             val={data.name}
                             onChange={handleChange}
                         />
                         <TextField
-                            label="Facility Picture"
+                            label="Office Picture"
                             type="file"
                             name="picture"
                             onChange={handleChange}
@@ -108,6 +115,12 @@ const AddFacilityModal = (props) => {
                             rows={8}
                             val={data.description}
                             onChange={handleChange}
+                        />
+                        <PictureFileInputList
+                            value={images}
+                            onChange={setImages}
+                            name="location"
+                            label="Office Location Pictures"
                         />
                         <LoaderBtn label='Create' variant="green" load={submit} />
                     </div>

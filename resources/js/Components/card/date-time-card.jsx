@@ -26,7 +26,7 @@ const DateTimeCard = () => {
     })
 
     return (
-        <div className="bg-gradient-to-br from-green-700 via-green-600 to-emerald-600 text-white rounded-md shadow-lg p-8">
+        <div className="bg-gradient-to-br from-green-700 via-green-600 to-emerald-600 text-white rounded-md shadow-lg p-8 w-full">
             <div className="flex flex-col items-center text-center gap-4">
 
                 {/* Time (Weather-style main focus) */}

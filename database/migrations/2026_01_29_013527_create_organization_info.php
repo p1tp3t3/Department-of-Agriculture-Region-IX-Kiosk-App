@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('organization_info', function (Blueprint $table) {
             $table->id();
-            $table->text('about');
-            $table->text('vision');
-            $table->text('mission');
-            $table->text('mandate');
+            $table->text('about')->nullable();
+            $table->text('vision')->nullable();
+            $table->text('mission')->nullable();
+            $table->text('mandate')->nullable();
+            $table->text('client_satisfaction_link')->nullable();
             $table->timestamps();
         });
     }

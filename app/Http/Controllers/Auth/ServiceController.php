@@ -74,6 +74,7 @@ class ServiceController extends Controller
                         'department' => $d->facility->name,
                         'description' => $d->description,
                         'pdf_file' => $d->pdf_file,
+                        'department_id' => $d->facility->id,
                     ]),
             ], 201);
 
@@ -90,10 +91,12 @@ class ServiceController extends Controller
         DB::beginTransaction();
         try {
             $request->validate([
+                'name' => 'required',
                 'id' => 'required|numeric|exists:services,id',
                 'description' => 'required|string',
             ]);
             $data = [
+                'name' => $request->name,
                 'facility_id' => $request->department,
                 'description' => $request->description,
             ];

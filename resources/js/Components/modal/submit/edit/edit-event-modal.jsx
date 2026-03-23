@@ -12,6 +12,7 @@ const EditEventModal = (props) => {
     const { showToast } = useToast()
 
     const [data, setData] = useState({
+        name: '',
         date: '',
         date_time_start: '',
         date_time_end: '',
@@ -24,6 +25,7 @@ const EditEventModal = (props) => {
             const mm = String(props.data.get_date.getMonth() + 1).padStart(2, "0");
             setData((prev) => ({
                 ...prev,
+                name: props.data.title,
                 date: props.data.get_date,
                 month: `${yyyy}-${mm}`,
                 date_time_start: props.data.raw_date_time_start,
@@ -54,6 +56,7 @@ const EditEventModal = (props) => {
             onSuccess: () => {
                 showToast('Selected Event Has Been Updated Successfully', 'success')
                 setSubmit(false)
+                props.onClose(!props.open)
             },
             onError: () => {
                 showToast('There Was An Error While Updating Selected Event', 'error')
@@ -65,13 +68,19 @@ const EditEventModal = (props) => {
     return (
         <ModalUp
             open={props.open}
-            onClose={props.onClose}
+            onClose={() => props.onClose(!props.open)}
             modaClassName="w-[35rem]"
             title={`Edit Event '${props.data?.title}'`}
         >
             <div>
                 <form onSubmit={handleSubmit}>
                     <div className="grid gap-5">
+                        <TextField
+                            label="Event Name"
+                            name="name"
+                            val={data.name}
+                            onChange={(e) => change(e, setData)}
+                        />
                         <TextField
                             label="Date Time Starts"
                             name="date_time_start"

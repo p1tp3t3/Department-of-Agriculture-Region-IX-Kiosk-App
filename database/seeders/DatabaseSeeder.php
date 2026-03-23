@@ -6,6 +6,8 @@ use App\Models\Announcement;
 use App\Models\Employee;
 use App\Models\Facility;
 use App\Models\FAQ;
+use App\Models\Feedback;
+use App\Models\Message;
 use App\Models\News;
 use App\Models\Position;
 use App\Models\Service;
@@ -45,18 +47,25 @@ class DatabaseSeeder extends Seeder
             'Director',
             'Assistant Director',
         ];
+        
         /*
         foreach($positions as $p) {
             Position::create([ 'name' => $p ]);
         }
+        User::create([
+            'username' => 'xstrian123',
+            'email' => 'name123@email.com',
+            'password' => 'mypassword123',
+        ]);*/
+        #Message::factory(20)->create();
         #User::factory(1)->create();
-        */
+        
         #Facility::factory(25)->create();
         #Employee::factory(40)->create();
-        #Service::factory(5)->create();
-        #News::factory(10)->create();
+        #Service::factory(25)->create();
+        #News::factory(20)->create();
         #Announcement::factory(20)->create();
-        /*
+        
         FAQ::factory(20)->create()->each(function($f) {
             $urlCount = random_int(0, 5);
             $a = 0;
@@ -68,6 +77,7 @@ class DatabaseSeeder extends Seeder
                 ]);
                 $a++;
             }
-        });*/
+        });
+        #Feedback::factory(20)->create();
     }
 }

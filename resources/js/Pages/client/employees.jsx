@@ -1,4 +1,5 @@
 import DropDownField from "@/Components/input/dropdown"
+import SearchBar from "@/Components/input/search-bar"
 import EmployeeList from "@/Components/list/client/employee-list"
 import OverviewLayout from "@/Layouts/overview-layout"
 import { useState } from "react"
@@ -19,6 +20,23 @@ const Employee = (props) => {
         <OverviewLayout>
             <div className="grid gap-5">
                 <div className="flex gap-2">
+                    <div className="w-full">
+                        <SearchBar
+                            placeholder="Search Employee"
+                            onSearch={(e) => {
+                                const raw = props.employee_list
+                                const val = e.target.value.toLowerCase()
+
+                                setEmployeeList((val != '') 
+                                ? employeeList.filter((el, _) => {
+                                    const name = `${el.first_name} ${el.middle_name} ${el.last_name}`.toLowerCase(),
+                                            id = el.id_number.toLowerCase()
+
+                                    return name.includes(val) || id.includes(val)
+                                }) : raw)
+                            }}
+                        />
+                    </div>
                     <div>
                         <DropDownField
                             def='Select Department'

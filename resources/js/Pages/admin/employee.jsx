@@ -39,7 +39,7 @@ const AdminEmployee = (props) => {
         <AuthLayout>
             <EditEmployeeModal
                 open={editEmpModal}
-                onClose={() => openEditEmpModal(!editEmpModal)}
+                onClose={openEditEmpModal}
                 positions={props.position_list}
                 departments={props.department_list}
                 data={data}
@@ -47,7 +47,7 @@ const AdminEmployee = (props) => {
             />
             <AddEmployeeModal
                 open={addEmpModal}
-                onClose={() => openAddEmpModal(!addEmpModal)}
+                onClose={openAddEmpModal}
                 positions={props.position_list}
                 departments={props.department_list}
                 setter={setEmployeeList}

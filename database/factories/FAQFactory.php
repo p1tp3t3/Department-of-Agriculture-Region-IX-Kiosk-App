@@ -18,7 +18,7 @@ class FAQFactory extends Factory
     {
         return [
             'question' => fake()->sentence(8) . '?',
-            'category' => fake()->randomElement(['general','building','facilities','service','events','news','announcement','employee']),
+            'category' => fake()->randomElement(['general','facilities','services','events']),
             'answer' => fake()->sentence(20),
         ];
     }

@@ -58,6 +58,7 @@ class FloorDirectoryController extends Controller
                     'building_id' => $buildingId, 
                     'floor_id' => $d->floor->id, 
                     'facility_id' => $d->id, 
+                    'location' => $d->location
                 ];
             })
         ]);
@@ -77,7 +78,7 @@ class FloorDirectoryController extends Controller
             DB::commit();
             return response()->json([
                 'message' =>'New Floor Has Been Successfully Created',
-                'list' => self::get_floor($buildingId)
+                'list' => self::get_building_floor($buildingId)
             ]);
         }catch(Exception $x) {
             DB::rollBack();
@@ -105,20 +106,36 @@ class FloorDirectoryController extends Controller
                 'building_id' => 'required|numeric',
                 'floor_id' => 'required|numeric',
                 'picture' => 'required',
+                'location' => 'required'
             ]);
 
+            
+
             File::put(public_path("images/facility/{$picFileName}"), $picture->getContent());
+            $location = $request->file('location');
+            $locationFileNameList = [];
+
+            if($location) {
+                foreach($location as $l) {
+                    $locationFileName = 'location_' . uniqid() . '.' . $l->getClientOriginalExtension();
+                    $locationFileNameList[] = $locationFileName;
+                    
+                    File::put(public_path("images/facility-location/$locationFileName"), $l->getContent());
+                }
+            }
             Facility::create([
                 'name' => $name,
                 'building_id' => $building,
                 'floor_id' => $floor,
                 'picture' => $picFileName,
-                'description' => $description
+                'description' => $description,
+                'location' => json_encode($locationFileNameList)
             ]);
 
             DB::commit();
             return response()->json([
-                'message' => 'New Facility Has Been Successfully Created',
+                'message' => 'New Division Has Been Successfully Created',
+                'req' => $request->location,
                 'list' => self::get_facility($building, $floor)->map(function ($d) use($building) {
                     return [ 
                         'name' => $d->name, 
@@ -130,6 +147,7 @@ class FloorDirectoryController extends Controller
                         'building_id' => $building, 
                         'facility_id' => $d->id,
                         'floor_id' => $d->floor->id, 
+                        'location' => $d->location
                     ];
                 })]);
         }catch(Exception $x) {
@@ -152,18 +170,23 @@ class FloorDirectoryController extends Controller
             return response()->json('Selected Floor Has Been Successfully Updated');
         }catch(Exception $x) {
             DB::rollBack();
-            return response()->json('There Was An Error In Updating Selected Facility', 400);
+            return response()->json([
+                'message' => 'There Was An Error In Updating Selected Facility',
+                'error' => $x->getMessage()
+            ], 400);
         }
     }
 
     public function update_facility(Request $request) {
         DB::beginTransaction();
         try {
+            $name = $request->name;
             $building = $request->building;
             $floor = $request->floor;
             $description = $request->description;
 
             $request->validate([
+                'name' => 'required',
                 'building' => 'required|numeric',
                 'floor' => 'required|numeric',
                 'description' => 'required'
@@ -173,6 +196,7 @@ class FloorDirectoryController extends Controller
             $picture = $request->has('picture');
             $picFileName = '';
             $data = [
+                'name' => $name,
                 'building_id' => $building,
                 'floor_id' => $floor,
                 'description' => $description
@@ -188,11 +212,48 @@ class FloorDirectoryController extends Controller
                 File::put(public_path("images/facility/$picFileName"), $picture->getContent());
                 $data = array_merge($data, ['picture' => $picFileName]);
             }
+            $existing = $request->existing_location ?? [];
+            $newFiles = $request->file('location');
+
+            $finalLocationList = [];
+
+            /* KEEP EXISTING */
+            if (!empty($existing)) {
+                foreach ($existing as $file) {
+                    $finalLocationList[] = $file;
+                }
+            }
+
+            /* ADD NEW FILES */
+            if ($newFiles) {
+                foreach ($newFiles as $file) {
+                    if ($file->isValid()) {
+                        $filename = 'location_' . uniqid() . '.' . $file->getClientOriginalExtension();
+
+                        $file->move(public_path('images/facility-location'), $filename);
+
+                        $finalLocationList[] = $filename;
+                    }
+                }
+            }
+            $oldLocation = json_decode($facility->first()->location, true) ?? [];
+
+            /* DELETE REMOVED FILES */
+            foreach ($oldLocation as $old) {
+                if (!in_array($old, $finalLocationList)) {
+                    File::delete(public_path("images/facility-location/$old"));
+                }
+            }
+
+            $data = array_merge($data, [
+                'location' => json_encode($finalLocationList)
+            ]);
+
             $facility->update($data);
 
             DB::commit();
             return response()->json([
-                'message' => 'New Facility Has Been Successfully Created',
+                'message' => 'Selected Facility Has Been Successfully Updated',
                 'list' => self::get_facility($building, $floor)->map(function ($d) use($building) {
                     return [ 
                         'name' => $d->name, 
@@ -204,6 +265,7 @@ class FloorDirectoryController extends Controller
                         'building_id' => $building, 
                         'facility_id' => $d->id,
                         'floor_id' => $d->floor->id, 
+                        'location' => $d->location
                     ];
                 })]);
         }catch(Exception $x) {
@@ -240,11 +302,17 @@ class FloorDirectoryController extends Controller
         $floorId = $request->floor_id;
         $facilityId = $request->facility_id;
         $facility = Facility::where('id', $facilityId);
+        $location = $facility->first()->location;
+        $location = !is_null($location) ? json_decode($facility->first()->location, true) : null;
         $facilityPic = $facility->first()->picture;
 
         self::delete_employee_profile($facilityId, 'facility');
         self::delete_services_file($facilityId);
         File::delete(public_path("images/facility/$facilityPic"));
+        if($location)
+            foreach($location as $l)
+                File::delete(public_path("images/facility-location/$l"));
+        
         $facility->delete();
         return response()->json([
             'message' => 'Selected Facility Deleted Successfully',
@@ -258,7 +326,8 @@ class FloorDirectoryController extends Controller
                     'description' => $d->description, 
                     'count' => sizeof($d->employee), 
                     'building_id' => $buildingId, 
-                    'facility_id' => $d->id 
+                    'facility_id' => $d->id,
+                    'location' => $d->location
                 ];
             })
         ]);
@@ -268,11 +337,19 @@ class FloorDirectoryController extends Controller
         $facility = Facility::with($relation)
                              ->whereHas($relation, function($q) use($id) {
                                 $q->where('id', $id);
-                             })->get(['picture'])
+                             })->get(['picture', 'location'])
                             ->toArray();
 
-        foreach($facility as $p)
+        foreach($facility as $p) {
+            $location = $p['location'];
+            $location = !is_null($location) ? json_decode($location, true) : null;
             File::delete(public_path("images/facility/{$p['picture']}"));
+            if(!is_null($location)) {
+                foreach($location as $l)
+                    File::delete(public_path("images/facility-location/$l"));
+            }
+        }
+
     }
 
     private function delete_employee_profile($id, $relation) {
@@ -361,6 +438,7 @@ class FloorDirectoryController extends Controller
         });
     }
     public function get_floor($f_id) {
+
         return Floor::with(['building', 'facility'])->where('id', Crypt::decrypt($f_id))->orderBy('name', 'desc')->get()->map(function($f) {
             return [
                 'id' => Crypt::encrypt($f->id),

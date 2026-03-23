@@ -14,11 +14,9 @@ return new class extends Migration
         Schema::create('settings', function (Blueprint $table) {
             $table->id();
             $table->text('about');
-            $table->text('vision_picture');
-            $table->text('mission_picture');
-            $table->text('mandate_picture');
-            $table->text('functional_org_chart');
-            $table->text('member_org_chart');
+            $table->text('vision');
+            $table->text('mission');
+            $table->text('mandate');
             $table->timestamps();
         });
     }

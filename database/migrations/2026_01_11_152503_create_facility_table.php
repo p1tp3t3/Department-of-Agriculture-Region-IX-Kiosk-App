@@ -23,8 +23,7 @@ return new class extends Migration
                   ->cascadeOnDelete()
                   ->cascadeOnUpdate();
             $table->text('picture');
-            $table->text('org_chart_picture')
-                  ->nullable();
+            $table->json('location');
             $table->text('description')->nullable();
             $table->timestamps();
         });

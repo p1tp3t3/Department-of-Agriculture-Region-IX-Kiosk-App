@@ -52,13 +52,13 @@ const AdminEvent = (props) => {
             />
             <EditEventModal
                 open={editEventModal}
-                onClose={() => openEditEventModal(!editEventModal)}
+                onClose={openEditEventModal}
                 setter={setEventList}
                 data={data}
             />
             <AddEventModal
                 open={addEventModal}
-                onClose={() => openAddEventModal(!addEventModal)}
+                onClose={openAddEventModal}
                 date={date}
                 setter={setEventList}
             />

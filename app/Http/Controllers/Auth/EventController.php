@@ -109,7 +109,7 @@ class EventController extends Controller
     }
     public function get_event_list($date) {
         return Event::where(DB::raw("DATE_FORMAT(date_time_start, '%Y-%m-%d')"), $date)
-                    ->latest('created_at')
+                    ->latest('date_time_start')
                     ->get()
                     ->map(fn($d) => [
                         'id' => $d->id,
