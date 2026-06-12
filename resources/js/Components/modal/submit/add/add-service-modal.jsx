@@ -93,6 +93,7 @@ const AddServiceModal = (props) => {
                                 val={data.name}
                                 name='name'
                             />
+                            {/*
                             <InputList
                                 label="Service Transaction Type"
                                 placeholder={["Transaction Type"]}
@@ -107,7 +108,7 @@ const AddServiceModal = (props) => {
                                     { val: 'g-b', label: 'Government to Business' },
                                     { val: 'g-g', label: 'Government to Government' },
                                 ]}
-                            />
+                            /> */}
                             <DropdownField
                                 def='Select Division'
                                 name="department"
@@ -123,6 +124,7 @@ const AddServiceModal = (props) => {
                                 val={data.description}
                                 name='description'
                             />
+                            {/*
                             <InputList
                                 label="Service Requirements"
                                 placeholder={["Requirement Label"]}
@@ -131,7 +133,7 @@ const AddServiceModal = (props) => {
                                 values={urls}
                                 onValuesChange={setUrls}
                                 fieldType={'text'}
-                            />
+                            /> */}
                             <TextField
                                 label="Citizen's Charter PDF File / Image File"
                                 type="file"

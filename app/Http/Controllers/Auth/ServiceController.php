@@ -57,6 +57,8 @@ class ServiceController extends Controller
                 'facility_id' => $request->department,
                 'description' => $request->description,
                 'pdf_file' => $filename,
+                'transaction_type' => json_encode($request->transaction_type),
+                'requirements' => json_encode($request->requirements)
             ];
 
             Service::create($data);
